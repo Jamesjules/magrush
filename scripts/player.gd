@@ -1,196 +1,164 @@
 extends CharacterBody2D
-# ==============================================================================
-# FILE: scripts/player.gd
-# PROJECT: magrush (Godot 4.8)
-# CHARACTER: "Unit-09" (Scrapyard Prototype) — Silhouette with glowing magnet core
-# PURPOSE:
-#   - Limbo-style 2D platformer movement + Double Jump + Coyote Time.
-#   - Character "life": squash-and-stretch, idle breathing, facing eye, core pulse.
-#   - Magnetic pull/push physics on RigidBody2D objects inside MagnetField.
-# ==============================================================================
+## Unit-09: running, jumping and the magnet.
+## MAINTENANCE: tune the feel with the constants below (pixels and seconds).
 
-@export_group("Movement")
-@export var move_speed: float = 250.0
-@export var acceleration: float = 1900.0
-@export var friction: float = 2300.0
-@export var jump_velocity: float = -430.0
-@export var double_jump_velocity: float = -390.0
-@export var max_jumps: int = 2
-@export var coyote_time: float = 0.12
+# Movement
+const RUN_SPEED := 260.0
+const GROUND_ACCEL := 1800.0
+const AIR_ACCEL := 1200.0
+const AIR_DRAG := 150.0      # slow-down in the air with no input
+const GRAVITY := 1200.0
+const JUMP_SPEED := 500.0    # jump height = JUMP_SPEED^2 / (2 * GRAVITY), about 104 px
+const COYOTE_TIME := 0.1     # can still jump just after leaving a ledge
+const JUMP_BUFFER := 0.12    # jump pressed just before landing still counts
+# Magnet
+const RANGE := 340.0
+const MIN_ROPE := 60.0
+const REEL_SPEED := 90.0     # how fast a swing pulls you in
+const SWING_FORCE := 600.0
+const LAUNCH_SPEED := 900.0
 
-@export_group("Magnetism")
-@export var magnet_force: float = 1200.0
-@export var max_pull_speed: float = 540.0
-@export var min_distance: float = 36.0
-@export var pull_color: Color = Color(0.25, 0.85, 1.0, 0.95) # Sci-fi cyan / pull
-@export var push_color: Color = Color(1.0, 0.35, 0.45, 0.95) # Repel / push
-@export var idle_core_color: Color = Color(0.95, 0.65, 0.25, 0.9) # Warm scrapyard amber
-
-@export_group("Character Life")
-@export var breathe_speed: float = 3.2
-@export var breathe_amount: float = 0.04
-
-var _coyote_timer: float = 0.0
-var _jumps_left: int = 2
-var _was_on_floor: bool = false
-var _facing: float = 1.0
-var _time: float = 0.0
-var _active_target: RigidBody2D = null
-var _spawn_pos: Vector2 = Vector2.ZERO
-
-@onready var visual_root: Node2D = get_node_or_null("VisualRoot")
-@onready var eye_node: ColorRect = get_node_or_null("VisualRoot/Eye")
-@onready var core_node: ColorRect = get_node_or_null("VisualRoot/Core")
-@onready var magnet_field: Area2D = get_node_or_null("MagnetField")
-@onready var beam_line: Line2D = get_node_or_null("BeamLine")
+var target: Node2D = null    # the thing the magnet is latched to
+var magnet_range := RANGE    # the spare core raises this
+var rope := 0.0
+var facing := 1.0
+var coyote := 0.0
+var buffer := 0.0
+var can_launch := true       # one launch per landing
+var use_mouse := false       # aim with mouse after it moves, else stick/facing
 
 func _ready() -> void:
-	_spawn_pos = global_position
-	if beam_line != null:
-		beam_line.top_level = true
-		beam_line.width = 3.0
-		beam_line.visible = false
+	var shape := CollisionShape2D.new()
+	var capsule := CapsuleShape2D.new()
+	capsule.radius = 14.0
+	capsule.height = 44.0
+	shape.shape = capsule
+	add_child(shape)
+	var cam := Camera2D.new()
+	cam.limit_left = -60
+	cam.limit_right = 6060
+	cam.limit_bottom = 720
+	cam.position_smoothing_enabled = true
+	add_child(cam)
+	z_index = 2
+
+func respawn(pos: Vector2) -> void:
+	position = pos
+	velocity = Vector2.ZERO
+	target = null
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		use_mouse = true
+	elif event is InputEventKey or event is InputEventJoypadButton:
+		use_mouse = false
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.3:
+		use_mouse = false
 
 func _physics_process(delta: float) -> void:
-	_time += delta
-	_update_movement(delta)
-	_update_magnet(delta)
+	var dir := Input.get_axis("left", "right")
+	if dir != 0.0:
+		facing = signf(dir)
+	if is_on_floor():
+		coyote = COYOTE_TIME
+		can_launch = true
+	else:
+		coyote -= delta
+		velocity.y += GRAVITY * delta
+	buffer -= delta
+	if Input.is_action_just_pressed("jump"):
+		buffer = JUMP_BUFFER
+
+	_magnet(delta)
+	var swinging := target != null and target.is_in_group("anchor") and Input.is_action_pressed("pull")
+
+	if swinging:
+		velocity.x += dir * SWING_FORCE * delta
+	elif is_on_floor():
+		velocity.x = move_toward(velocity.x, dir * RUN_SPEED, GROUND_ACCEL * delta)
+	elif dir == 0.0:
+		velocity.x = move_toward(velocity.x, 0.0, AIR_DRAG * delta)
+	elif signf(velocity.x) != dir or absf(velocity.x) < RUN_SPEED:
+		# Only steer when it would not throw away swing/launch momentum.
+		velocity.x = move_toward(velocity.x, dir * RUN_SPEED, AIR_ACCEL * delta)
+
+	if buffer > 0.0 and coyote > 0.0:
+		velocity.y = -JUMP_SPEED
+		buffer = 0.0
+		coyote = 0.0
+
+	if swinging:
+		_apply_rope(delta)
 	move_and_slide()
-	_update_character_life(delta)
+	queue_redraw()
 
-	# Respawn if player falls into a scrapyard pit.
-	if global_position.y > 900.0:
-		respawn()
-
-func respawn() -> void:
-	global_position = _spawn_pos
-	velocity = Vector2.ZERO
-	_jumps_left = max_jumps
-
-func _update_movement(delta: float) -> void:
-	var on_floor := is_on_floor()
-
-	if on_floor:
-		_coyote_timer = coyote_time
-		_jumps_left = max_jumps
-	else:
-		velocity += get_gravity() * delta
-		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
-
-	var dir := Input.get_axis("move_left", "move_right")
-	if is_zero_approx(dir):
-		dir = Input.get_axis("ui_left", "ui_right")
-
-	if not is_zero_approx(dir):
-		_facing = signf(dir)
-		velocity.x = move_toward(velocity.x, dir * move_speed, acceleration * delta)
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
-
-	# First jump (with coyote time) + Double jump in mid-air.
-	var jump_pressed := Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_accept")
-	if jump_pressed:
-		if _coyote_timer > 0.0:
-			velocity.y = jump_velocity
-			_coyote_timer = 0.0
-			_jumps_left = max_jumps - 1
-			_apply_squash(Vector2(0.78, 1.25))
-		elif _jumps_left > 0:
-			velocity.y = double_jump_velocity
-			_jumps_left -= 1
-			_apply_squash(Vector2(1.22, 0.80)) # Mid-air magnetic pulse hop feel
-
-	# Landing squash feedback.
-	if on_floor and not _was_on_floor:
-		_apply_squash(Vector2(1.28, 0.74))
-	_was_on_floor = on_floor
-
-func _update_character_life(delta: float) -> void:
-	if visual_root == null:
+func _magnet(delta: float) -> void:
+	var pull := Input.is_action_pressed("pull")
+	var push := Input.is_action_pressed("push")
+	if not pull and not push:
+		target = null
 		return
-
-	# Subtle breathing while idle on ground, leaning forward when running.
-	var target_scale := Vector2.ONE
-	if is_on_floor() and absf(velocity.x) < 15.0:
-		var breath := sin(_time * breathe_speed) * breathe_amount
-		target_scale = Vector2(1.0 - breath * 0.5, 1.0 + breath)
-
-	visual_root.scale = visual_root.scale.lerp(target_scale, clampf(delta * 10.0, 0.0, 1.0))
-	visual_root.rotation = lerpf(visual_root.rotation, (velocity.x / move_speed) * 0.09, clampf(delta * 12.0, 0.0, 1.0))
-
-	# Shift the glowing eye in the direction Unit-09 is facing.
-	if eye_node != null:
-		var target_eye_x := 4.0 if _facing > 0.0 else -10.0
-		eye_node.position.x = lerpf(eye_node.position.x, target_eye_x, clampf(delta * 16.0, 0.0, 1.0))
-
-	# Pulse the magnet core color based on active power.
-	if core_node != null:
-		if Input.is_action_pressed("magnet_pull"):
-			core_node.color = pull_color
-		elif Input.is_action_pressed("magnet_push"):
-			core_node.color = push_color
+	if target == null or position.distance_to(target.position) > magnet_range * 1.2 \
+			or Input.is_action_just_pressed("pull") or Input.is_action_just_pressed("push"):
+		target = _find_target()
+		if target != null:
+			rope = maxf(position.distance_to(target.position), MIN_ROPE)
+	if target == null:
+		return
+	var away := (position - target.position).normalized()
+	if target.is_in_group("scrap"):
+		if _standing_on(target):
+			return # otherwise you could fly by pulling your own step
+		if pull:
+			target.attract(position, velocity, delta)
 		else:
-			var pulse := 0.85 + 0.15 * sin(_time * 4.5)
-			core_node.color = Color(idle_core_color.r * pulse, idle_core_color.g * pulse, idle_core_color.b * pulse, 1.0)
+			target.repel(-away, delta)
+	elif push and can_launch and Input.is_action_just_pressed("push"):
+		velocity = away * LAUNCH_SPEED
+		can_launch = false
+		coyote = 0.0
+	elif pull:
+		rope = move_toward(rope, MIN_ROPE, REEL_SPEED * delta)
 
-func _apply_squash(squash: Vector2) -> void:
-	if visual_root != null:
-		visual_root.scale = squash
+## Keeps the player inside a circle around the anchor, preserving momentum.
+func _apply_rope(delta: float) -> void:
+	var offset := position + velocity * delta - target.position
+	if offset.length() > rope:
+		velocity = (target.position + offset.normalized() * rope - position) / delta
 
-func _update_magnet(delta: float) -> void:
-	var pulling := Input.is_action_pressed("magnet_pull")
-	var pushing := Input.is_action_pressed("magnet_push")
+func _standing_on(body: Node) -> bool:
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		if hit.get_collider() == body and hit.get_normal().y < -0.7:
+			return true
+	return false
 
-	if not pulling and not pushing:
-		_active_target = null
-		if beam_line != null:
-			beam_line.visible = false
-		return
-
-	if _active_target == null or not is_instance_valid(_active_target) or not _is_in_field(_active_target):
-		_active_target = _find_closest_magnetic_body()
-
-	if _active_target == null:
-		if beam_line != null:
-			beam_line.visible = false
-		return
-
-	var to_player := global_position - _active_target.global_position
-	var dist := maxf(to_player.length(), min_distance)
-	var direction_to_player := to_player / dist
-
-	var sign_mult := 1.0 if pulling else -1.0
-	var falloff := clampf(1.0 - (dist / 420.0), 0.35, 1.0)
-	var force_vec := direction_to_player * magnet_force * falloff * sign_mult
-
-	_active_target.sleeping = false
-	_active_target.apply_central_force(force_vec * delta * 60.0)
-
-	if _active_target.linear_velocity.length() > max_pull_speed:
-		_active_target.linear_velocity = _active_target.linear_velocity.normalized() * max_pull_speed
-
-	if beam_line != null:
-		beam_line.visible = true
-		beam_line.default_color = pull_color if pulling else push_color
-		beam_line.points = PackedVector2Array([global_position, _active_target.global_position])
-
-func _is_in_field(body: RigidBody2D) -> bool:
-	if magnet_field == null:
-		return false
-	return body in magnet_field.get_overlapping_bodies()
-
-func _find_closest_magnetic_body() -> RigidBody2D:
-	if magnet_field == null:
-		return null
-
-	var best: RigidBody2D = null
-	var best_dist := INF
-
-	for body in magnet_field.get_overlapping_bodies():
-		if body is RigidBody2D and body.is_in_group("magnetic"):
-			var d := global_position.distance_squared_to(body.global_position)
-			if d < best_dist:
-				best_dist = d
-				best = body
-
+## Picks the magnetic object nearest to where the player is aiming.
+func _find_target() -> Node2D:
+	var aim := Vector2(facing, -0.6)
+	var stick := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down", 0.4)
+	var right_stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", 0.4)
+	if right_stick != Vector2.ZERO:
+		aim = right_stick # right stick wins over everything
+	elif use_mouse:
+		aim = get_global_mouse_position() - global_position
+	elif stick != Vector2.ZERO:
+		aim = stick
+	var best: Node2D = null
+	var best_cost := INF
+	for node in get_tree().get_nodes_in_group("magnetic"):
+		var to: Vector2 = node.position - position
+		if to.length() > magnet_range:
+			continue
+		var cost := to.length() * (1.0 + absf(aim.angle_to(to)))
+		if cost < best_cost:
+			best_cost = cost
+			best = node
 	return best
+
+func _draw() -> void:
+	draw_rect(Rect2(-14, -22, 28, 44), Color("e8e6df"))
+	draw_circle(Vector2(6.0 * facing, -12), 4.0, Color("ffb347")) # eye
+	if target != null:
+		var color := Color("ff5a6e") if Input.is_action_pressed("push") else Color("40d8ff")
+		draw_line(Vector2.ZERO, to_local(target.global_position), color, 3.0)

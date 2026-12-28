@@ -1,7 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://dwdx2k3vcfwi6"]
 
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_p"]
-[ext_resource type="PackedScene" path="res://scenes/magnetic_crate.tscn" id="2_c"]
+[ext_resource type="PackedScene" uid="uid://t3sf51l4iwr2" path="res://scenes/player.tscn" id="1_p"]
+[ext_resource type="PackedScene" uid="uid://iihhg1tfobwa" path="res://scenes/magnetic_crate.tscn" id="2_c"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1800, 60)
@@ -9,55 +9,55 @@ size = Vector2(1800, 60)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
 size = Vector2(60, 420)
 
-[node name="TestRoom" type="Node2D"]
+[node name="TestRoom" type="Node2D" unique_id=1269135731]
 
-[node name="Floor" type="StaticBody2D" parent="."]
+[node name="Floor" type="StaticBody2D" parent="." unique_id=1465652116]
 position = Vector2(640, 560)
 
-[node name="Visual" type="ColorRect" parent="Floor"]
+[node name="Visual" type="ColorRect" parent="Floor" unique_id=1312210237]
 offset_left = -900.0
 offset_top = -30.0
 offset_right = 900.0
 offset_bottom = 30.0
 color = Color(0.11, 0.11, 0.13, 1)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=2085468665]
 shape = SubResource("RectangleShape2D_floor")
 
-[node name="LeftWall" type="StaticBody2D" parent="."]
+[node name="LeftWall" type="StaticBody2D" parent="." unique_id=611167907]
 position = Vector2(-230, 350)
 
-[node name="Visual" type="ColorRect" parent="LeftWall"]
+[node name="Visual" type="ColorRect" parent="LeftWall" unique_id=580259125]
 offset_left = -30.0
 offset_top = -210.0
 offset_right = 30.0
 offset_bottom = 210.0
 color = Color(0.11, 0.11, 0.13, 1)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall" unique_id=680108196]
 shape = SubResource("RectangleShape2D_wall")
 
-[node name="RightWall" type="StaticBody2D" parent="."]
+[node name="RightWall" type="StaticBody2D" parent="." unique_id=1770444358]
 position = Vector2(1510, 350)
 
-[node name="Visual" type="ColorRect" parent="RightWall"]
+[node name="Visual" type="ColorRect" parent="RightWall" unique_id=1427614763]
 offset_left = -30.0
 offset_top = -210.0
 offset_right = 30.0
 offset_bottom = 210.0
 color = Color(0.11, 0.11, 0.13, 1)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall" unique_id=46460554]
 shape = SubResource("RectangleShape2D_wall")
 
-[node name="Player" parent="." instance=ExtResource("1_p")]
+[node name="Player" parent="." unique_id=1497317433 instance=ExtResource("1_p")]
 position = Vector2(320, 490)
 
-[node name="MagneticCrate1" parent="." instance=ExtResource("2_c")]
+[node name="MagneticCrate1" parent="." unique_id=1562101203 instance=ExtResource("2_c")]
 position = Vector2(540, 500)
 
-[node name="MagneticCrate2" parent="." instance=ExtResource("2_c")]
+[node name="MagneticCrate2" parent="." unique_id=987362651 instance=ExtResource("2_c")]
 position = Vector2(760, 500)
 
-[node name="MagneticCrate3" parent="." instance=ExtResource("2_c")]
+[node name="MagneticCrate3" parent="." unique_id=1212672306 instance=ExtResource("2_c")]
 position = Vector2(920, 420)
