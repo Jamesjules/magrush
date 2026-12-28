@@ -1,6 +1,7 @@
 extends Node2D
 const Art := preload("res://scripts/art.gd")
 const Settings := preload("res://scripts/settings.gd")
+const Fx := preload("res://scripts/fx.gd")
 const Pause := preload("res://scripts/pause.gd")
 ## Grey-box Chapter 1 (Scrapyard): input, level, respawn, Bolt choice, compactor rush.
 ## STORY: a spare core sits on the high ledge. Carry it to Bolt to repair him, OR press
@@ -37,6 +38,9 @@ func _ready() -> void:
 	var pause := Pause.new()
 	pause.room = self
 	add_child(pause)
+	var fx := Fx.new()
+	fx.room = self
+	add_child(fx)
 	_build_level()
 	player.magnet_range = Story.magnet_range
 

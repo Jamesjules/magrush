@@ -160,24 +160,49 @@ func _find_target() -> Node2D:
 			best = node
 	return best
 
-## Nine: all art is drawn in code, so there are no image files to manage.
+## Nine: all art is drawn in code. Squash, scarf, arm and blink sell the movement.
 func _draw() -> void:
-	var metal := Color("cfd3d8")
-	var dark := Color("2b2f38")
-	var swing := sin(stride) * 6.0 if is_on_floor() else 4.0
-	draw_line(Vector2(-6, 8), Vector2(-6 + swing, 21), dark, 6.0)  # legs
-	draw_line(Vector2(6, 8), Vector2(6 - swing, 21), dark, 6.0)
-	draw_circle(Vector2(0, 22), 13.0, Color(0, 0, 0, 0.25)) # contact shadow
-	Art.box(self, Rect2(-12, -6, 24, 18), metal, 6.0)                       # body
-	Art.box(self, Rect2(-13, -24, 26, 17), metal, 6.0)                      # head
-	draw_rect(Rect2(-9 + facing * 2.0, -20, 18, 9), dark)          # visor
-	Art.ball(self, Vector2(5.0 * facing, -15.5), 3.5, Color("ffb347")) # eye
-	draw_line(Vector2(-6 * facing, -24), Vector2(-10 * facing, -31), dark, 2.0)
+	var metal := Color("d5d9df")
+	var dark := Color("22252e")
+	var air := not is_on_floor()
+	var stretch := clampf(absf(velocity.y) / 2500.0, 0.0, 0.18) if air else 0.0
+	var breathe := sin(Time.get_ticks_msec() * 0.004) * 0.6 if absf(velocity.x) < 10.0 else 0.0
+	# Scarf trails behind the direction of travel.
+	var tail := Vector2(-velocity.x * 0.07 - facing * 8.0, clampf(-velocity.y * 0.03, -14.0, 14.0) + 3.0)
+	var wave := Vector2(0, sin(Time.get_ticks_msec() * 0.015) * 3.0)
+	draw_polyline(PackedVector2Array([Vector2(0, -7), Vector2(0, -7) + tail * 0.5 + wave, Vector2(0, -7) + tail - wave]), Color("c8433f"), 5.0)
+	draw_set_transform(Vector2(0, breathe), velocity.x * 0.0002, Vector2(1.0 - stretch * 0.6, 1.0 + stretch))
+	var step := sin(stride) * 7.0 if not air else 5.0
+	for leg in [[-5.0, step, dark], [5.0, -step, dark.lightened(0.15)]]:
+		var hip := Vector2(leg[0], 8)
+		var foot := Vector2(leg[0] + leg[1], 20)
+		draw_line(hip, foot, leg[2], 5.0)
+		draw_rect(Rect2(foot.x - 4, foot.y - 2, 9, 4), leg[2])
+	Art.box(self, Rect2(-10, -6, 20, 16), metal, 5.0)
+	Art.box(self, Rect2(-13, -23, 26, 16), metal, 6.0)
+	draw_rect(Rect2(-9 + facing * 2.0, -20, 18, 9), dark)
+	if fmod(Time.get_ticks_msec() / 1000.0, 3.5) > 0.12: # blink
+		Art.ball(self, Vector2(5.0 * facing, -15.5), 3.5, Color("ffb347"))
+	draw_line(Vector2(-6 * facing, -23), Vector2(-10 * facing, -31), dark, 2.0)
+	draw_circle(Vector2(-10 * facing, -31), 2.0, Color("ff5a6e"))
 	var core := Color("ffb347")
 	if Input.is_action_pressed("pull"):
 		core = Color("40d8ff")
 	elif Input.is_action_pressed("push"):
 		core = Color("ff5a6e")
-	Art.ball(self, Vector2(0, 3), 5.5, core)
+	Art.ball(self, Vector2(0, 2), 5.0, core)
+	var hand := Vector2(8.0 * facing, 7)
 	if target != null:
-		draw_line(Vector2(0, 3), to_local(target.global_position), Color(core, 0.8), 3.0)
+		hand = to_local(target.global_position).normalized() * 17.0
+	draw_line(Vector2(0, -2), hand, dark, 4.0)
+	Art.ball(self, hand, 3.5, metal)
+	draw_set_transform(Vector2.ZERO)
+	if target != null:
+		var end := to_local(target.global_position)
+		var side := (end - hand).orthogonal().normalized()
+		var points := PackedVector2Array([hand])
+		for i in range(1, 10): # crackling magnetic arc
+			points.append(hand.lerp(end, i / 10.0) + side * sin(i * 2.3 + Time.get_ticks_msec() * 0.03) * 5.0)
+		points.append(end)
+		draw_polyline(points, Color(core, 0.3), 9.0)
+		draw_polyline(points, core.lightened(0.4), 2.0)

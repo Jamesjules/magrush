@@ -7,7 +7,7 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	layer = 5
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	box = VBoxContainer.new()
 	center.add_child(box)

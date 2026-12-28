@@ -25,7 +25,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
-	var next := event.is_action_pressed("ui_accept") or event.is_action_pressed("jump") \
+	var next: bool = event.is_action_pressed("ui_accept") or event.is_action_pressed("jump") \
 			or (event is InputEventMouseButton and event.pressed)
 	if event.is_action_pressed("pause"):
 		index = SLIDES.size()

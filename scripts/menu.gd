@@ -1,6 +1,7 @@
 extends Control
 ## Title menu, options and key mapping. Works with mouse, keyboard and gamepad.
 const Settings := preload("res://scripts/settings.gd")
+const Art := preload("res://scripts/art.gd")
 const Story := preload("res://scripts/story.gd")
 var box: VBoxContainer
 var waiting := "" # action being rebound
@@ -9,16 +10,17 @@ var waiting_pad := false
 func _ready() -> void:
 	get_tree().paused = false
 	Settings.apply()
-	set_anchors_preset(PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = Color("17141c")
-	bg.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(bg)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	resized.connect(queue_redraw)
+	theme = _make_theme()
 	var center := CenterContainer.new()
-	center.set_anchors_preset(PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(center)
+	var panel := PanelContainer.new()
+	center.add_child(panel)
 	box = VBoxContainer.new()
-	center.add_child(box)
+	box.add_theme_constant_override("separation", 12)
+	panel.add_child(box)
 	_main()
 
 func _page(title: String) -> void:
@@ -28,13 +30,14 @@ func _page(title: String) -> void:
 	var label := Label.new()
 	label.text = title
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 44)
+	label.add_theme_font_size_override("font_size", 56 if title == "MAGRUSH" else 32)
+	label.add_theme_color_override("font_color", Color("ffb347"))
 	box.add_child(label)
 
 func _button(text: String, action: Callable, parent: Node = null) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(220, 40)
+	b.custom_minimum_size = Vector2(260, 42)
 	b.pressed.connect(action)
 	(parent if parent else box).add_child(b)
 	return b
@@ -120,3 +123,33 @@ func _input(event: InputEvent) -> void:
 		Settings.rebind(Settings.pads if waiting_pad else Settings.keys, waiting, code)
 	waiting = ""
 	_controls()
+
+## Rounded panel and glowing focus. Change the colours here to restyle the menu.
+func _make_theme() -> Theme:
+	var t := Theme.new()
+	t.set_stylebox("panel", "PanelContainer", _style(Color(0.08, 0.07, 0.11, 0.92), Color("4a3b52"), 28))
+	t.set_stylebox("normal", "Button", _style(Color("2a2533"), Color("4a3b52"), 8))
+	t.set_stylebox("hover", "Button", _style(Color("3a3346"), Color("40d8ff"), 8))
+	t.set_stylebox("pressed", "Button", _style(Color("1d3b4a"), Color("40d8ff"), 8))
+	t.set_stylebox("focus", "Button", _style(Color(0, 0, 0, 0), Color("40d8ff"), 8))
+	t.set_font_size("font_size", "Button", 20)
+	return t
+
+func _style(fill: Color, border: Color, pad: int) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fill
+	s.border_color = border
+	s.set_border_width_all(2)
+	s.set_corner_radius_all(10)
+	s.set_content_margin_all(pad)
+	return s
+
+## Scenery behind the menu: night sky, towers, and magnet rings.
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("17141c"))
+	for i in int(size.x / 150.0) + 1:
+		var h := 140 + (i * 137) % 240
+		Art.box(self, Rect2(i * 150, size.y - h, 90, h), Color("2e2630"), 22.0)
+	for r in [60.0, 100.0, 150.0]:
+		draw_arc(Vector2(size.x * 0.15, size.y * 0.3), r, 0.0, TAU, 64, Color(0.25, 0.85, 1.0, 0.2), 3.0)
+	Art.ball(self, Vector2(size.x * 0.15, size.y * 0.3), 34.0, Color("40d8ff"))
