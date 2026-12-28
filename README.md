@@ -1,35 +1,20 @@
-# magrush
+# magrush — Chapter 1 Update
 
-A *Limbo*-inspired 2D magnetic puzzle-platformer starter built in **Godot 4.8**, blending rusted steampunk/scrapyard ruins with a clean sci-fi lab aesthetic.
+A *Limbo*-inspired 2D magnetic puzzle-platformer in **Godot 4.8**.
+
+## What's New in v2
+- **Character Life (`Unit-09`):** Silhouette body + head + glowing eye that tracks movement direction, idle breathing, run lean, landing/jump squash-and-stretch, and a pulsing magnet core (amber idle, cyan pull, red push).
+- **Double Jump:** Press `Space` / `W` twice for a mid-air magnetic hop (with coyote time).
+- **Chapter 1 (`scenes/chapter_1.tscn`):** *Scrapyard Awakening* — starts in warm rusty scrapyard ruins, introduces magnetic crates, tests a double-jump gap, and transitions into the sterile cyan-lit Sci-Fi Lab.
 
 ## Controls
 - **Move:** `A`/`D` or `Left`/`Right`
-- **Jump:** `Space` or `W`
+- **Jump / Double Jump:** `Space` or `W`
 - **Magnet Pull (Attract):** `Left Click` or `E`
 - **Magnet Push (Repel):** `Right Click` or `Q`
 - **Fullscreen:** `Alt + Enter`
 
-## Project Structure
-- `project.godot` — Input Map, main scene, and dark silhouette background.
-- `scripts/player.gd` — Movement, coyote time, magnet target locking, pull/push forces, and tether beam.
-- `scripts/magnetic_crate.gd` — Marks `RigidBody2D` bodies as `magnetic` with tunable damping.
-- `scenes/player.tscn` — Pre-wired `CharacterBody2D` + `MagnetField` + `BeamLine` + `Camera2D`.
-- `scenes/magnetic_crate.tscn` — Pre-wired copper/scrap `RigidBody2D`.
-- `scenes/test_room.tscn` — Starter arena with floor, walls, player, and 3 magnetic crates.
-
 ## Run in Godot 4.8
-1. Extract the repo folder (`magrush/`).
-2. Open `Godot_v4.8-stable_win64.exe` -> **Import** -> select `magrush/project.godot`.
-3. Press **F5** to play `scenes/test_room.tscn`.
-
-## Upload to GitHub (`magrush`)
-1. Create a new repository on GitHub named **`magrush`** (leave "Add a README" unchecked so it stays clean).
-2. Open a terminal inside the extracted `magrush/` folder and run:
-   ```bash
-   git init
-   git branch -M main
-   git add .
-   git commit -m "Initial Godot 4.8 magrush starter"
-   git remote add origin https://github.com/<YOUR-USERNAME>/magrush.git
-   git push -u origin main
-   ```
+1. Extract `magrush-v2.zip`.
+2. Open `Godot_v4.8-stable_win64.exe` -> **Import** -> select `magrush-v2/project.godot`.
+3. Press **F5** to play **Chapter 1**.

@@ -1,19 +1,19 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://iihhg1tfobwa"]
 
-[ext_resource type="Script" path="res://scripts/magnetic_crate.gd" id="1_crate"]
+[ext_resource type="Script" uid="uid://bfhkb0tarhe7g" path="res://scripts/magnetic_crate.gd" id="1_crate"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_crate"]
 size = Vector2(44, 44)
 
-[node name="MagneticCrate" type="RigidBody2D"]
+[node name="MagneticCrate" type="RigidBody2D" unique_id=602545374]
 script = ExtResource("1_crate")
 
-[node name="Visual" type="ColorRect" parent="."]
+[node name="Visual" type="ColorRect" parent="." unique_id=201042557]
 offset_left = -22.0
 offset_top = -22.0
 offset_right = 22.0
 offset_bottom = 22.0
 color = Color(0.68, 0.43, 0.2, 1)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1807902160]
 shape = SubResource("RectangleShape2D_crate")

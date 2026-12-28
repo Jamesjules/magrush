@@ -3,7 +3,6 @@ extends RigidBody2D
 # FILE: scripts/magnetic_crate.gd
 # PROJECT: magrush (Godot 4.8)
 # PURPOSE: Marks a physics object as magnetic and gives it weighted damping.
-# ATTACH TO: MagneticCrate (RigidBody2D) in scenes/magnetic_crate.tscn
 # ==============================================================================
 
 @export var magnetic_enabled: bool = true

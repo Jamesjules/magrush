@@ -1,0 +1,110 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_p"]
+[ext_resource type="PackedScene" path="res://scenes/magnetic_crate.tscn" id="2_c"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground_long"]
+size = Vector2(960, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground_mid"]
+size = Vector2(620, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ledge"]
+size = Vector2(220, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(60, 520)
+
+[node name="Chapter1_ScrapyardAwakening" type="Node2D"]
+
+[node name="ScrapyardBackdrop" type="ColorRect" parent="."]
+offset_left = -400.0
+offset_top = -200.0
+offset_right = 1600.0
+offset_bottom = 900.0
+color = Color(0.08, 0.068, 0.062, 1)
+
+[node name="SciFiLabBackdrop" type="ColorRect" parent="."]
+offset_left = 1600.0
+offset_top = -200.0
+offset_right = 2800.0
+offset_bottom = 900.0
+color = Color(0.11, 0.135, 0.16, 1)
+
+[node name="LeftBoundary" type="StaticBody2D" parent="."]
+position = Vector2(-30, 320)
+
+[node name="Visual" type="ColorRect" parent="LeftBoundary"]
+offset_left = -30.0
+offset_top = -260.0
+offset_right = 30.0
+offset_bottom = 260.0
+color = Color(0.05, 0.05, 0.06, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftBoundary"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="ScrapFloor1" type="StaticBody2D" parent="."]
+position = Vector2(480, 560)
+
+[node name="Visual" type="ColorRect" parent="ScrapFloor1"]
+offset_left = -480.0
+offset_top = -30.0
+offset_right = 480.0
+offset_bottom = 30.0
+color = Color(0.04, 0.04, 0.05, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ScrapFloor1"]
+shape = SubResource("RectangleShape2D_ground_long")
+
+[node name="HighLedge" type="StaticBody2D" parent="."]
+position = Vector2(1180, 440)
+
+[node name="Visual" type="ColorRect" parent="HighLedge"]
+offset_left = -110.0
+offset_top = -16.0
+offset_right = 110.0
+offset_bottom = 16.0
+color = Color(0.05, 0.05, 0.06, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HighLedge"]
+shape = SubResource("RectangleShape2D_ledge")
+
+[node name="LabFloor" type="StaticBody2D" parent="."]
+position = Vector2(1740, 520)
+
+[node name="Visual" type="ColorRect" parent="LabFloor"]
+offset_left = -310.0
+offset_top = -30.0
+offset_right = 310.0
+offset_bottom = 30.0
+color = Color(0.06, 0.08, 0.1, 1)
+
+[node name="GlowStrip" type="ColorRect" parent="LabFloor"]
+offset_left = -310.0
+offset_top = -30.0
+offset_right = 310.0
+offset_bottom = -24.0
+color = Color(0.25, 0.85, 1, 0.85)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LabFloor"]
+shape = SubResource("RectangleShape2D_ground_mid")
+
+[node name="LabDoorVisual" type="ColorRect" parent="."]
+offset_left = 1960.0
+offset_top = 340.0
+offset_right = 2010.0
+offset_bottom = 490.0
+color = Color(0.25, 0.85, 1, 0.65)
+
+[node name="Player" parent="." instance=ExtResource("1_p")]
+position = Vector2(160, 490)
+
+[node name="ScrapCrate1" parent="." instance=ExtResource("2_c")]
+position = Vector2(460, 500)
+
+[node name="ScrapCrate2" parent="." instance=ExtResource("2_c")]
+position = Vector2(720, 500)
+
+[node name="LabCrate" parent="." instance=ExtResource("2_c")]
+position = Vector2(1700, 460)
