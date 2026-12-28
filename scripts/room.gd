@@ -8,6 +8,8 @@ extends Node2D
 const Player := preload("res://scripts/player.gd")
 const Scrap := preload("res://scripts/scrap.gd")
 const Anchor := preload("res://scripts/anchor.gd")
+const Story := preload("res://scripts/story.gd")
+const Backdrop := preload("res://scripts/backdrop.gd")
 const Bolt := preload("res://scripts/bolt.gd")
 const RUSH_START := 3500.0    # crossing this x starts the compactor
 const RUSH_END := 5600.0      # safety: compactor stops
@@ -15,7 +17,7 @@ const CRUSH_HOME := 3100.0
 const CRUSH_SPEED := 190.0    # player runs at 260
 const KILL_Y := 900.0 # anything below this has fallen out of the level
 ## Silent checkpoints (left to right). The player returns to the last one reached.
-const CHECKPOINTS: Array[Vector2] = [Vector2(120, 560), Vector2(960, 560), Vector2(1760, 560), Vector2(2700, 560), Vector2(3400, 560)]
+var checkpoints: Array[Vector2] = [Vector2(120, 560), Vector2(960, 560), Vector2(1760, 560), Vector2(2700, 560), Vector2(3400, 560)]
 
 var player: Player
 var checkpoint := 0
@@ -23,12 +25,16 @@ var bolt: Bolt
 var part: Scrap            # null once used
 var crusher: Polygon2D
 var rushing := false
+var ground_color := Color("4a3b32")   # per-chapter art colours
+var edge_color := Color("c07a3e")
 
 func _ready() -> void:
 	_setup_input()
 	_build_level()
+	player.magnet_range = Story.magnet_range
 
 func _build_level() -> void:
+	add_child(Backdrop.new())
 	# _block(x, y, width, height), x/y = top-left corner.
 	_block(-60, 0, 60, 700)     # left wall
 	_block(0, 600, 1150, 200)   # first floor
@@ -51,13 +57,18 @@ func _build_level() -> void:
 	bolt = Bolt.new()
 	_add(bolt, Vector2(2850, 588))
 	crusher = Polygon2D.new()
-	crusher.polygon = PackedVector2Array([Vector2(-900, 0), Vector2(0, 0), Vector2(0, 900), Vector2(-900, 900)])
+	var teeth := PackedVector2Array([Vector2(-900, 0)])
+	for i in 15: # jagged crushing face
+		teeth.append(Vector2(-30, i * 60))
+		teeth.append(Vector2(0, i * 60 + 30))
+	teeth.append(Vector2(-900, 900))
+	crusher.polygon = teeth
 	crusher.color = Color("7a2e2e")
 	crusher.z_index = 3
 	crusher.visible = false
 	_add(crusher, Vector2(CRUSH_HOME, 0))
 	player = Player.new()
-	_add(player, CHECKPOINTS[0])
+	_add(player, checkpoints[0])
 
 func _add(node: Node2D, pos: Vector2) -> void:
 	node.position = pos
@@ -72,16 +83,21 @@ func _block(x: float, y: float, w: float, h: float) -> void:
 	shape.position = Vector2(w, h) / 2.0
 	var art := Polygon2D.new()
 	art.polygon = PackedVector2Array([Vector2.ZERO, Vector2(w, 0), Vector2(w, h), Vector2(0, h)])
-	art.color = Color("3a3d45")
+	art.color = ground_color
+	var edge := Polygon2D.new() # lit top edge
+	edge.polygon = PackedVector2Array([Vector2.ZERO, Vector2(w, 0), Vector2(w, 6), Vector2(0, 6)])
+	edge.color = edge_color
 	body.add_child(shape)
 	body.add_child(art)
+	body.add_child(edge)
 	_add(body, Vector2(x, y))
 
 func _physics_process(delta: float) -> void:
-	for i in range(checkpoint + 1, CHECKPOINTS.size()):
-		if player.is_on_floor() and player.position.x >= CHECKPOINTS[i].x:
+	for i in range(checkpoint + 1, checkpoints.size()):
+		if player.is_on_floor() and player.position.x >= checkpoints[i].x:
 			checkpoint = i
 	_update_choice()
+	_update_exit()
 	_update_rush(delta)
 	if Input.is_action_just_pressed("restart") or player.position.y > KILL_Y:
 		_return_to_checkpoint()
@@ -89,9 +105,15 @@ func _physics_process(delta: float) -> void:
 		if scrap.position.y > KILL_Y:
 			scrap.reset()
 
+## Reaching the far end of Chapter 1 loads Chapter 2.
+func _update_exit() -> void:
+	if player.position.x > 5850.0:
+		set_physics_process(false)
+		get_tree().change_scene_to_file.call_deferred("res://chapter2.tscn")
+
 ## Restart keeps your story choice; it only resets positions.
 func _return_to_checkpoint() -> void:
-	player.respawn(CHECKPOINTS[checkpoint])
+	player.respawn(checkpoints[checkpoint])
 	rushing = false
 	crusher.visible = false
 	crusher.position.x = CRUSH_HOME
@@ -103,8 +125,10 @@ func _update_choice() -> void:
 		return
 	if part.position.distance_to(bolt.position) < 50.0:
 		bolt.repair(player)
+		Story.bolt_repaired = true
 		_use_part()
 	elif Input.is_action_just_pressed("use") and part.position.distance_to(player.position) < 70.0:
+		Story.magnet_range = 430.0
 		player.magnet_range = 430.0
 		_use_part()
 

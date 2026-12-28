@@ -37,3 +37,5 @@ func reset() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(-size / 2, -size / 2, size, size), color)
+	draw_rect(Rect2(-size / 2, -size / 2, size, size), color.darkened(0.45), false, 3.0)
+	draw_line(Vector2(-size, -size) * 0.4, Vector2(size, size) * 0.4, color.darkened(0.3), 3.0)

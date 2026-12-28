@@ -16,5 +16,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var lit := leader != null or fmod(time, 1.6) < 0.2 # weak blink when broken
+	var spin := cos(time * 25.0) * 12.0 if leader != null else 9.0
+	draw_line(Vector2(-spin, -15), Vector2(spin, -15), Color("cfd3d8"), 2.0) # rotor
+	draw_line(Vector2(0, -15), Vector2(0, -9), Color("6b7280"), 2.0)
 	draw_circle(Vector2.ZERO, 11.0, Color("6b7280"))
 	draw_circle(Vector2.ZERO, 4.0, Color("7dffb0") if lit else Color("24332b"))

@@ -19,3 +19,9 @@ Also: F (Xbox X / PS Square) uses the spare core; right stick aims.
 ## Maintenance
 - Feel: constants at the top of `scripts/player.gd`; crate values in `scripts/scrap.gd`.
 - Level, story choice, rush and controls: `scripts/room.gd`.
+
+## Chapter 2 (Foundry)
+Loads after Chapter 1. To test it directly, open `chapter2.tscn` and press F6.
+Stop on the lift for the fast route, or drag the shelf crate onto the yellow plate
+to free the units, then climb ahead of the molten metal.
+Files: `scripts/chapter2.gd` (level), `story.gd` (choices), `backdrop.gd` (scenery).

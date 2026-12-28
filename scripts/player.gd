@@ -18,6 +18,8 @@ const REEL_SPEED := 90.0     # how fast a swing pulls you in
 const SWING_FORCE := 600.0
 const LAUNCH_SPEED := 900.0
 
+var cam: Camera2D
+var stride := 0.0            # drives the leg animation
 var target: Node2D = null    # the thing the magnet is latched to
 var magnet_range := RANGE    # the spare core raises this
 var rope := 0.0
@@ -34,7 +36,7 @@ func _ready() -> void:
 	capsule.height = 44.0
 	shape.shape = capsule
 	add_child(shape)
-	var cam := Camera2D.new()
+	cam = Camera2D.new()
 	cam.limit_left = -60
 	cam.limit_right = 6060
 	cam.limit_bottom = 720
@@ -90,6 +92,7 @@ func _physics_process(delta: float) -> void:
 	if swinging:
 		_apply_rope(delta)
 	move_and_slide()
+	stride += velocity.x * delta * 0.07
 	queue_redraw()
 
 func _magnet(delta: float) -> void:
@@ -156,9 +159,23 @@ func _find_target() -> Node2D:
 			best = node
 	return best
 
+## Nine: all art is drawn in code, so there are no image files to manage.
 func _draw() -> void:
-	draw_rect(Rect2(-14, -22, 28, 44), Color("e8e6df"))
-	draw_circle(Vector2(6.0 * facing, -12), 4.0, Color("ffb347")) # eye
+	var metal := Color("cfd3d8")
+	var dark := Color("2b2f38")
+	var swing := sin(stride) * 6.0 if is_on_floor() else 4.0
+	draw_line(Vector2(-6, 8), Vector2(-6 + swing, 21), dark, 6.0)  # legs
+	draw_line(Vector2(6, 8), Vector2(6 - swing, 21), dark, 6.0)
+	draw_rect(Rect2(-12, -6, 24, 18), metal)                       # body
+	draw_rect(Rect2(-13, -24, 26, 17), metal)                      # head
+	draw_rect(Rect2(-9 + facing * 2.0, -20, 18, 9), dark)          # visor
+	draw_circle(Vector2(5.0 * facing, -15.5), 3.0, Color("ffb347")) # eye
+	draw_line(Vector2(-6 * facing, -24), Vector2(-10 * facing, -31), dark, 2.0)
+	var core := Color("ffb347")
+	if Input.is_action_pressed("pull"):
+		core = Color("40d8ff")
+	elif Input.is_action_pressed("push"):
+		core = Color("ff5a6e")
+	draw_circle(Vector2(0, 3), 5.0, core)
 	if target != null:
-		var color := Color("ff5a6e") if Input.is_action_pressed("push") else Color("40d8ff")
-		draw_line(Vector2.ZERO, to_local(target.global_position), color, 3.0)
+		draw_line(Vector2(0, 3), to_local(target.global_position), Color(core, 0.8), 3.0)

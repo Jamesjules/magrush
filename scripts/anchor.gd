@@ -8,4 +8,6 @@ func _ready() -> void:
 
 func _draw() -> void:
 	draw_circle(Vector2.ZERO, 16.0, Color("8fa3b8"))
-	draw_circle(Vector2.ZERO, 6.0, Color("40d8ff"))
+	draw_arc(Vector2.ZERO, 11.0, 0.0, PI, 16, Color("ff5a6e"), 5.0)
+	draw_arc(Vector2.ZERO, 11.0, PI, TAU, 16, Color("40d8ff"), 5.0)
+	draw_arc(Vector2.ZERO, 22.0, 0.0, TAU, 32, Color(0.25, 0.85, 1.0, 0.25), 2.0)
