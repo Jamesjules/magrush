@@ -1,4 +1,5 @@
 extends Node2D
+const Art := preload("res://scripts/art.gd")
 ## Parallax skyline behind a chapter. Change the colours to re-theme.
 var sky := Color("1d1a22")
 var far := Color("2e2630")
@@ -15,8 +16,9 @@ func _draw() -> void:
 		return
 	var c := cam.get_screen_center_position()
 	draw_rect(Rect2(c - Vector2(1200, 900), Vector2(2400, 1800)), sky)
-	for i in range(-4, 30): # towers / chimneys, moving at half speed
-		var x := i * 260.0 + c.x * 0.5
-		var h := 180.0 + float(posmod(i * 137, 220))
-		draw_rect(Rect2(x, 700.0 - h, 110, h + 500.0), far)
-		draw_rect(Rect2(x + 40, 660.0 - h, 24, 40), far)
+	for layer in [[0.7, 0.0], [0.45, 90.0]]: # far then near towers
+		var shade: Color = far.darkened(0.35) if layer[1] == 0.0 else far
+		for i in range(-6, 34):
+			var x: float = i * 260.0 + c.x * layer[0] + layer[1]
+			var h: float = 140.0 + float(posmod(i * 137, 220)) + layer[1]
+			Art.box(self, Rect2(x, 720.0 - h, 110, h + 400.0), shade, 22.0)

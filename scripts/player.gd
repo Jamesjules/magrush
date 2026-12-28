@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const Art := preload("res://scripts/art.gd")
 ## Unit-09: running, jumping and the magnet.
 ## MAINTENANCE: tune the feel with the constants below (pixels and seconds).
 
@@ -166,16 +167,17 @@ func _draw() -> void:
 	var swing := sin(stride) * 6.0 if is_on_floor() else 4.0
 	draw_line(Vector2(-6, 8), Vector2(-6 + swing, 21), dark, 6.0)  # legs
 	draw_line(Vector2(6, 8), Vector2(6 - swing, 21), dark, 6.0)
-	draw_rect(Rect2(-12, -6, 24, 18), metal)                       # body
-	draw_rect(Rect2(-13, -24, 26, 17), metal)                      # head
+	draw_circle(Vector2(0, 22), 13.0, Color(0, 0, 0, 0.25)) # contact shadow
+	Art.box(self, Rect2(-12, -6, 24, 18), metal, 6.0)                       # body
+	Art.box(self, Rect2(-13, -24, 26, 17), metal, 6.0)                      # head
 	draw_rect(Rect2(-9 + facing * 2.0, -20, 18, 9), dark)          # visor
-	draw_circle(Vector2(5.0 * facing, -15.5), 3.0, Color("ffb347")) # eye
+	Art.ball(self, Vector2(5.0 * facing, -15.5), 3.5, Color("ffb347")) # eye
 	draw_line(Vector2(-6 * facing, -24), Vector2(-10 * facing, -31), dark, 2.0)
 	var core := Color("ffb347")
 	if Input.is_action_pressed("pull"):
 		core = Color("40d8ff")
 	elif Input.is_action_pressed("push"):
 		core = Color("ff5a6e")
-	draw_circle(Vector2(0, 3), 5.0, core)
+	Art.ball(self, Vector2(0, 3), 5.5, core)
 	if target != null:
 		draw_line(Vector2(0, 3), to_local(target.global_position), Color(core, 0.8), 3.0)

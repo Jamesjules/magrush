@@ -25,3 +25,8 @@ Loads after Chapter 1. To test it directly, open `chapter2.tscn` and press F6.
 Stop on the lift for the fast route, or drag the shelf crate onto the yellow plate
 to free the units, then climb ahead of the molten metal.
 Files: `scripts/chapter2.gd` (level), `story.gd` (choices), `backdrop.gd` (scenery).
+
+## Menu and controls
+F5 opens the title menu (Continue, New game, Controls, Fullscreen, Quit). Remap
+keys and gamepad buttons under Controls. Esc / Start pauses. Checkpoint is R or
+Back / Share. New: menu.gd, intro.gd (story text), pause.gd, settings.gd, art.gd.

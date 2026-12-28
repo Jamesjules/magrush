@@ -1,4 +1,7 @@
 extends Node2D
+const Art := preload("res://scripts/art.gd")
+const Settings := preload("res://scripts/settings.gd")
+const Pause := preload("res://scripts/pause.gd")
 ## Grey-box Chapter 1 (Scrapyard): input, level, respawn, Bolt choice, compactor rush.
 ## STORY: a spare core sits on the high ledge. Carry it to Bolt to repair him, OR press
 ## "use" near it to fit it into Nine (longer magnet range). The player chooses by acting.
@@ -29,7 +32,11 @@ var ground_color := Color("4a3b32")   # per-chapter art colours
 var edge_color := Color("c07a3e")
 
 func _ready() -> void:
-	_setup_input()
+	Settings.apply()
+	Story.save(scene_file_path)
+	var pause := Pause.new()
+	pause.room = self
+	add_child(pause)
 	_build_level()
 	player.magnet_range = Story.magnet_range
 
@@ -67,6 +74,11 @@ func _build_level() -> void:
 	crusher.z_index = 3
 	crusher.visible = false
 	_add(crusher, Vector2(CRUSH_HOME, 0))
+	var rim := Line2D.new() # highlight on the teeth
+	rim.points = teeth.slice(1, teeth.size() - 1)
+	rim.default_color = Color("d86a5a")
+	rim.width = 5.0
+	crusher.add_child(rim)
 	player = Player.new()
 	_add(player, checkpoints[0])
 
@@ -81,15 +93,11 @@ func _block(x: float, y: float, w: float, h: float) -> void:
 	rect.size = Vector2(w, h)
 	shape.shape = rect
 	shape.position = Vector2(w, h) / 2.0
-	var art := Polygon2D.new()
-	art.polygon = PackedVector2Array([Vector2.ZERO, Vector2(w, 0), Vector2(w, h), Vector2(0, h)])
-	art.color = ground_color
-	var edge := Polygon2D.new() # lit top edge
-	edge.polygon = PackedVector2Array([Vector2.ZERO, Vector2(w, 0), Vector2(w, 6), Vector2(0, 6)])
-	edge.color = edge_color
+	var art := Node2D.new()
+	var col := ground_color
+	art.draw.connect(func() -> void: Art.box(art, Rect2(0, 0, w, h), col, 14.0))
 	body.add_child(shape)
 	body.add_child(art)
-	body.add_child(edge)
 	_add(body, Vector2(x, y))
 
 func _physics_process(delta: float) -> void:
@@ -147,42 +155,3 @@ func _update_rush(delta: float) -> void:
 		if x - 14.0 < crusher.position.x:
 			_return_to_checkpoint()
 
-## Controls are defined here so they are easy to read and change.
-func _setup_input() -> void:
-	_bind("left", [KEY_A, KEY_LEFT], [], JOY_AXIS_LEFT_X, -1.0)
-	_bind("right", [KEY_D, KEY_RIGHT], [], JOY_AXIS_LEFT_X, 1.0)
-	_bind("jump", [KEY_SPACE, KEY_W], [JOY_BUTTON_A])
-	_bind("pull", [KEY_E], [], JOY_AXIS_TRIGGER_RIGHT, 1.0, MOUSE_BUTTON_LEFT)
-	_bind("push", [KEY_Q], [], JOY_AXIS_TRIGGER_LEFT, 1.0, MOUSE_BUTTON_RIGHT)
-	_bind("use", [KEY_F], [JOY_BUTTON_X]) # Xbox X / PlayStation Square
-	_bind("aim_left", [], [], JOY_AXIS_RIGHT_X, -1.0)
-	_bind("aim_right", [], [], JOY_AXIS_RIGHT_X, 1.0)
-	_bind("aim_up", [], [], JOY_AXIS_RIGHT_Y, -1.0)
-	_bind("aim_down", [], [], JOY_AXIS_RIGHT_Y, 1.0)
-	_bind("restart", [KEY_R], [JOY_BUTTON_START])
-
-func _bind(action: String, keys: Array, buttons: Array, axis := -1, dir := 0.0, mouse := 0) -> void:
-	if InputMap.has_action(action):
-		return # already set up before a restart
-	InputMap.add_action(action, 0.3)
-	var events: Array[InputEvent] = []
-	for k in keys:
-		var e := InputEventKey.new()
-		e.physical_keycode = k
-		events.append(e)
-	for b in buttons:
-		var e := InputEventJoypadButton.new()
-		e.button_index = b
-		events.append(e)
-	if axis >= 0:
-		var e := InputEventJoypadMotion.new()
-		e.axis = axis
-		e.axis_value = dir
-		events.append(e)
-	if mouse > 0:
-		var e := InputEventMouseButton.new()
-		e.button_index = mouse
-		events.append(e)
-	for e in events:
-		e.device = -1 # any device
-		InputMap.action_add_event(action, e)

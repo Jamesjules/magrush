@@ -30,9 +30,8 @@ func _build_level() -> void:
 	rect.size = Vector2(80, 16)
 	shape.shape = rect
 	lift.add_child(shape)
-	var art := Polygon2D.new()
-	art.polygon = PackedVector2Array([Vector2(-40, -8), Vector2(40, -8), Vector2(40, 8), Vector2(-40, 8)])
-	art.color = Color("8fa3b8")
+	var art := Node2D.new()
+	art.draw.connect(func() -> void: Art.box(art, Rect2(-40, -8, 80, 16), Color("8fa3b8")))
 	lift.add_child(art)
 	_add(lift, Vector2(610, 606))
 	_add(Scrap.new(), Vector2(1210, 420))
@@ -44,6 +43,11 @@ func _build_level() -> void:
 	lava.color = Color(1.0, 0.42, 0.1, 0.92)
 	lava.z_index = 3
 	_add(lava, Vector2(0, 780))
+	var glow := Line2D.new()
+	glow.points = PackedVector2Array([Vector2(2400, 0), Vector2(3600, 0)])
+	glow.default_color = Color("ffe27a")
+	glow.width = 10.0
+	lava.add_child(glow)
 	player = Player.new()
 	_add(player, checkpoints[0])
 	player.cam.limit_right = 3660
@@ -57,7 +61,7 @@ func _draw_cage() -> void:
 	cage.draw_rect(Rect2(PLATE_X - 2030, -6, 60, 6), Color("ffd23f")) # plate
 	for i in 3: # the trapped units
 		var x := -30.0 + i * 30.0
-		cage.draw_rect(Rect2(x - 8, -28, 16, 28), Color("9aa0a8"))
+		Art.box(cage, Rect2(x - 8, -28, 16, 28), Color("9aa0a8"), 6.0)
 		cage.draw_circle(Vector2(x, -21), 3.0, Color("7dffb0") if free else Color("555b66"))
 	if not free:
 		for i in 7:
@@ -74,7 +78,9 @@ func _update_choice() -> void:
 	lift.position.y = move_toward(lift.position.y, goal, 140.0 * get_physics_process_delta_time())
 
 func _update_exit() -> void:
-	pass # Chapter 3 goes here
+	if player.position.x > 3480.0 and player.position.y < 0.0: # until Chapter 3
+		set_physics_process(false)
+		get_tree().change_scene_to_file.call_deferred("res://menu.tscn")
 
 func _update_rush(delta: float) -> void:
 	var p := player.position

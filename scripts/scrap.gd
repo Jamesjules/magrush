@@ -1,4 +1,5 @@
 extends RigidBody2D
+const Art := preload("res://scripts/art.gd")
 ## Loose metal crate. It is moved by setting velocity, so floor friction
 ## can't make the magnet feel weak.
 var size := 40.0              # set before adding to the level
@@ -36,6 +37,6 @@ func reset() -> void:
 	linear_velocity = Vector2.ZERO
 
 func _draw() -> void:
-	draw_rect(Rect2(-size / 2, -size / 2, size, size), color)
-	draw_rect(Rect2(-size / 2, -size / 2, size, size), color.darkened(0.45), false, 3.0)
-	draw_line(Vector2(-size, -size) * 0.4, Vector2(size, size) * 0.4, color.darkened(0.3), 3.0)
+	var half := size / 2.0
+	Art.box(self, Rect2(-half, -half, size, size), color, size * 0.2)
+	draw_rect(Rect2(-half + 5, -half + 5, size - 10, size - 10), color.darkened(0.4), false, 3.0)
