@@ -3,6 +3,7 @@ const Art := preload("res://scripts/art.gd")
 const Settings := preload("res://scripts/settings.gd")
 const Wall := preload("res://scripts/wall.gd")
 const Touch := preload("res://scripts/touch.gd")
+const View3D := preload("res://three/view3d.gd")
 const Fx := preload("res://scripts/fx.gd")
 const Pause := preload("res://scripts/pause.gd")
 ## Grey-box Chapter 1 (Scrapyard): input, level, respawn, Bolt choice, compactor rush.
@@ -31,6 +32,7 @@ var bolt: Bolt
 var part: Scrap            # null once used
 var crusher: Polygon2D
 var rushing := false
+var shake_end := RUSH_END - 100.0 # camera shake stops past this x
 var ground_color := Color("43232c")   # per-chapter art colours
 var edge_color := Color("d9693f")
 
@@ -55,6 +57,9 @@ func _ready() -> void:
 	var fx := Fx.new() # after the level, so it finds the player and magnets
 	fx.room = self
 	add_child(fx)
+	var view := View3D.new() # 2.5D picture of the level
+	view.room = self
+	add_child(view)
 
 func _build_level() -> void:
 	add_child(Backdrop.new())

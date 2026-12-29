@@ -51,7 +51,7 @@ func _process(_delta: float) -> void:
 	var cam: Camera2D = player.cam
 	embers.position = cam.get_screen_center_position()
 	cam.offset = Vector2.ZERO
-	if room.rushing and player.position.x < room.RUSH_END - 100.0:
+	if room.rushing and player.position.x < room.shake_end:
 		cam.offset = Vector2(randf_range(-SHAKE, SHAKE), randf_range(-SHAKE, SHAKE))
 
 func _light(parent: Node, color: Color, width: float, energy: float) -> PointLight2D:

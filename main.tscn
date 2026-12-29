@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dm5ftfvd634te"]
 
-[ext_resource type="Script" path="res://scripts/room.gd" id="1"]
+[ext_resource type="Script" uid="uid://dv6gfqswmn221" path="res://scripts/room.gd" id="1"]
 
-[node name="Room" type="Node2D"]
+[node name="Room" type="Node2D" unique_id=634866721]
 script = ExtResource("1")

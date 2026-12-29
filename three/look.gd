@@ -18,7 +18,7 @@ static func material(color: Color, glow := 0.0, outline := false) -> StandardMat
 		o.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		o.cull_mode = BaseMaterial3D.CULL_FRONT
 		o.grow = true
-		o.grow_amount = 0.035
+		o.grow_amount = 0.012
 		m.next_pass = o
 	return m
 
