@@ -18,6 +18,8 @@ static func save(scene: String) -> void:
 	cfg.set_value("s", "scene", scene)
 	cfg.set_value("s", "range", magnet_range)
 	cfg.set_value("s", "bolt", bolt_repaired)
+	cfg.set_value("s", "freed", units_freed)
+	cfg.set_value("s", "saved", units_saved)
 	cfg.save(FILE)
 
 static func has_save() -> bool:
@@ -31,4 +33,8 @@ static func load_save() -> String:
 		return "res://main.tscn"
 	magnet_range = cfg.get_value("s", "range", 340.0)
 	bolt_repaired = cfg.get_value("s", "bolt", false)
+	units_freed = cfg.get_value("s", "freed", false)
+	units_saved = cfg.get_value("s", "saved", false)
 	return cfg.get_value("s", "scene", "res://main.tscn")
+
+static var ending := "release"

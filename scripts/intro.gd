@@ -1,6 +1,7 @@
 extends Node2D
 ## Opening story. Edit SLIDES to change the text. Jump/click advances, Esc/Start skips.
 const Art := preload("res://scripts/art.gd")
+const Music := preload("res://scripts/music.gd")
 const Settings := preload("res://scripts/settings.gd")
 const SLIDES := ["The tower takes what it calls useless, and crushes it.",
 	"Unit-09 was its first prototype. It kept stopping to help others.",
@@ -12,6 +13,7 @@ var label := Label.new()
 
 func _ready() -> void:
 	Settings.apply()
+	Music.play(self, "intro")
 	label.position = Vector2(140, 560)
 	label.size = Vector2(1000, 80)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

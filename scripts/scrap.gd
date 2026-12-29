@@ -37,6 +37,5 @@ func reset() -> void:
 	linear_velocity = Vector2.ZERO
 
 func _draw() -> void:
-	var half := size / 2.0
-	Art.box(self, Rect2(-half, -half, size, size), color, size * 0.2)
-	draw_rect(Rect2(-half + 5, -half + 5, size - 10, size - 10), color.darkened(0.4), false, 3.0)
+	var file := "res://art/core.svg" if size < 30.0 else "res://art/crate.svg"
+	draw_texture_rect(load(file), Rect2(-size / 2.0, -size / 2.0, size, size), false)

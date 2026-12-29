@@ -16,9 +16,5 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var lit := leader != null or fmod(time, 1.6) < 0.2 # weak blink when broken
-	var spin := cos(time * 25.0) * 12.0 if leader != null else 9.0
-	draw_line(Vector2(-spin, -15), Vector2(spin, -15), Color("cfd3d8"), 2.0) # rotor
-	draw_line(Vector2(0, -15), Vector2(0, -9), Color("6b7280"), 2.0)
-	Art.ball(self, Vector2.ZERO, 11.0, Color("6b7280"))
-	draw_circle(Vector2.ZERO, 4.0, Color("7dffb0") if lit else Color("24332b"))
+	var lit := leader != null or fmod(time, 1.6) < 0.2
+	draw_texture_rect(preload("res://art/bolt.svg"), Rect2(-16, -18, 32, 32), false, Color.WHITE if lit else Color(0.45, 0.45, 0.5))

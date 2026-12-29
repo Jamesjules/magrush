@@ -1,5 +1,6 @@
 extends Control
 ## Title menu, options and key mapping. Works with mouse, keyboard and gamepad.
+const Music := preload("res://scripts/music.gd")
 const Settings := preload("res://scripts/settings.gd")
 const Art := preload("res://scripts/art.gd")
 const Story := preload("res://scripts/story.gd")
@@ -10,6 +11,7 @@ var waiting_pad := false
 func _ready() -> void:
 	get_tree().paused = false
 	Settings.apply()
+	Music.play(self, "menu")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	resized.connect(queue_redraw)
 	theme = _make_theme()

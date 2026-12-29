@@ -21,6 +21,8 @@ const LAUNCH_SPEED := 900.0
 
 var cam: Camera2D
 var stride := 0.0            # drives the leg animation
+const SHEET := preload("res://art/nine_sheet.svg")
+var grav := 1.0              # -1 while polarity is flipped (Chapter 4)
 var target: Node2D = null    # the thing the magnet is latched to
 var magnet_range := RANGE    # the spare core raises this
 var rope := 0.0
@@ -47,6 +49,8 @@ func _ready() -> void:
 
 func respawn(pos: Vector2) -> void:
 	position = pos
+	grav = 1.0
+	up_direction = Vector2.UP
 	velocity = Vector2.ZERO
 	target = null
 
@@ -67,7 +71,7 @@ func _physics_process(delta: float) -> void:
 		can_launch = true
 	else:
 		coyote -= delta
-		velocity.y += GRAVITY * delta
+		velocity.y += GRAVITY * grav * delta
 	buffer -= delta
 	if Input.is_action_just_pressed("jump"):
 		buffer = JUMP_BUFFER
@@ -86,7 +90,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, dir * RUN_SPEED, AIR_ACCEL * delta)
 
 	if buffer > 0.0 and coyote > 0.0:
-		velocity.y = -JUMP_SPEED
+		velocity.y = -JUMP_SPEED * grav
 		buffer = 0.0
 		coyote = 0.0
 
@@ -163,49 +167,20 @@ func _find_target() -> Node2D:
 	return best
 
 ## Nine: all art is drawn in code. Squash, scarf, arm and blink sell the movement.
+## Nine uses art/nine_sheet.svg: idle, run x4, jump, fall, magnet (128 px each).
 func _draw() -> void:
-	var metal := Color("2c2f42") # dark silhouette with a warm rim
-	var dark := Color("12111a")
-	var air := not is_on_floor()
-	var stretch := clampf(absf(velocity.y) / 2500.0, 0.0, 0.18) if air else 0.0
-	var breathe := sin(Time.get_ticks_msec() * 0.004) * 0.6 if absf(velocity.x) < 10.0 else 0.0
-	# Scarf trails behind the direction of travel.
-	var tail := Vector2(-velocity.x * 0.07 - facing * 8.0, clampf(-velocity.y * 0.03, -14.0, 14.0) + 3.0)
-	var wave := Vector2(0, sin(Time.get_ticks_msec() * 0.015) * 3.0)
-	draw_polyline(PackedVector2Array([Vector2(0, -7), Vector2(0, -7) + tail * 0.5 + wave, Vector2(0, -7) + tail - wave]), Color("f0241c"), 7.0)
-	draw_set_transform(Vector2(0, breathe), velocity.x * 0.0002, Vector2(1.0 - stretch * 0.6, 1.0 + stretch))
-	var step := sin(stride) * 7.0 if not air else 5.0
-	for leg in [[-5.0, step, dark], [5.0, -step, dark.lightened(0.15)]]:
-		var hip := Vector2(leg[0], 8)
-		var foot := Vector2(leg[0] + leg[1], 20)
-		draw_line(hip, foot, leg[2], 5.0)
-		draw_rect(Rect2(foot.x - 4, foot.y - 2, 9, 4), leg[2])
-	Art.box(self, Rect2(-10, -6, 20, 16), metal, 5.0)
-	Art.box(self, Rect2(-13, -23, 26, 16), metal, 6.0)
-	draw_polyline(PackedVector2Array([Vector2(-13, -7), Vector2(-13, -23), Vector2(13, -23)]), Color("ffb36b"), 2.0) # rim light
-	draw_rect(Rect2(-9 + facing * 2.0, -20, 18, 9), dark)
-	if fmod(Time.get_ticks_msec() / 1000.0, 3.5) > 0.12: # blink
-		Art.ball(self, Vector2(5.0 * facing, -15.5), 3.5, Color("ffb347"))
-	draw_line(Vector2(-6 * facing, -23), Vector2(-10 * facing, -31), dark, 2.0)
-	draw_circle(Vector2(-10 * facing, -31), 2.0, Color("ff5a6e"))
-	var core := Color("ffb347")
-	if Input.is_action_pressed("pull"):
-		core = Color("40d8ff")
-	elif Input.is_action_pressed("push"):
-		core = Color("ff5a6e")
-	Art.ball(self, Vector2(0, 2), 5.0, core)
-	var hand := Vector2(8.0 * facing, 7)
+	var frame := 0
 	if target != null:
-		hand = to_local(target.global_position).normalized() * 17.0
-	draw_line(Vector2(0, -2), hand, dark, 4.0)
-	Art.ball(self, hand, 3.5, metal)
-	draw_set_transform(Vector2.ZERO)
+		frame = 7
+	elif not is_on_floor():
+		frame = 5 if velocity.y * grav < 0.0 else 6
+	elif absf(velocity.x) > 20.0:
+		frame = 1 + posmod(int(stride), 4)
 	if target != null:
+		var color := Color("ff5a6e") if Input.is_action_pressed("push") else Color("40d8ff")
 		var end := to_local(target.global_position)
-		var side := (end - hand).orthogonal().normalized()
-		var points := PackedVector2Array([hand])
-		for i in range(1, 10): # crackling magnetic arc
-			points.append(hand.lerp(end, i / 10.0) + side * sin(i * 2.3 + Time.get_ticks_msec() * 0.03) * 5.0)
-		points.append(end)
-		draw_polyline(points, Color(core, 0.3), 9.0)
-		draw_polyline(points, core.lightened(0.4), 2.0)
+		draw_line(Vector2.ZERO, end, Color(color, 0.3), 9.0)
+		draw_line(Vector2.ZERO, end, color.lightened(0.4), 2.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, grav))
+	draw_texture_rect_region(SHEET, Rect2(-36, -44, 72, 72), Rect2(frame * 128, 0, 128, 128))
+	draw_set_transform(Vector2.ZERO)
