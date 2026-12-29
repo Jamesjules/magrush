@@ -1,8 +1,6 @@
-[gd_scene format=3 uid="uid://b1oye5lebyqvb"]
+[gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" uid="uid://c2r22odj511nq" path="res://scripts/ending.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ending.gd" id="1"]
 
-[node name="Room" type="Control" unique_id=502537913]
-layout_mode = 3
-anchors_preset = 0
+[node name="Room" type="Control"]
 script = ExtResource("1")

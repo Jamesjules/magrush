@@ -1,12 +1,18 @@
 extends "res://scripts/room.gd"
-## Chapter 4 (The Lab). New power: press "use" on a surface to flip polarity and walk
-## the ceiling. Then outrun the collapse. ENDING: stop on the blue plate to shut the
+## Chapter 4 (The Lab). "use" flips polarity, but ONLY under a lit metal strip, and only
+## once per landing (so nobody can hover by toggling). Leaving the strip drops you.
+## LEVEL DESIGN: add strips in _build_level with _strip(from_x, to_x, flickers). ENDING: stop on the blue plate to shut the
 ## tower down, or walk on to the red throne to take control.
 const CHASE_HOME := 2500.0
 var chase: Polygon2D
+var strips: Array = [] # each: {from, to, flicker, art}
+var flipped_this_air := false
+var clock := 0.0
+const ON_TIME := 4.5   # flickering strips: lit, then dark
+const OFF_TIME := 1.5
 
 func _build_level() -> void:
-	checkpoints = [Vector2(120, 560), Vector2(2850, 560)]
+	checkpoints = [Vector2(120, 560), Vector2(1500, 560), Vector2(2850, 560)]
 	ground_color = Color("1f2b45")
 	edge_color = Color("7de8ff")
 	var back := Backdrop.new()
@@ -17,8 +23,12 @@ func _build_level() -> void:
 		_block(f[0], 600, f[1], 200)
 	for c in [[600, 1000], [1900, 900]]:
 		_block(c[0], 250, c[1], 40)
-	_block(3500, 530, 60, 70)
-	_block(4000, 515, 60, 85)
+	_block(3350, 250, 550, 40)   # finale ceiling
+	_block(3690, 400, 50, 200)   # floor barrier: go over it on the ceiling
+	_block(4180, 290, 50, 200)   # hanging barrier: be back on the floor
+	_strip(600, 1600, false)     # 1 teach
+	_strip(1900, 2800, true)     # 2 twist: wait until it is lit
+	_strip(3350, 3900, false)    # 3 finale
 	_block(5400, 0, 60, 700)
 	_pad(4700, Color("40d8ff"))
 	_pad(5100, Color("ee2b24"))
@@ -43,10 +53,37 @@ func _pad(x: float, color: Color) -> void:
 	pad.z_index = 1
 	_add(pad, Vector2(x, 600))
 
+func _strip(from_x: float, to_x: float, flicker: bool) -> void:
+	var art := Polygon2D.new()
+	art.polygon = PackedVector2Array([Vector2(from_x, 290), Vector2(to_x, 290), Vector2(to_x, 300), Vector2(from_x, 300)])
+	art.z_index = 2
+	add_child(art)
+	strips.append({"from": from_x, "to": to_x, "flicker": flicker, "art": art})
+
+func _lit(strip: Dictionary) -> bool:
+	return not strip.flicker or fmod(clock, ON_TIME + OFF_TIME) < ON_TIME
+
+func _set_polarity(value: float) -> void:
+	player.grav = value
+	player.up_direction = Vector2(0, -value)
+
 func _update_choice() -> void:
-	if Input.is_action_just_pressed("use") and player.is_on_floor():
-		player.grav = -player.grav
-		player.up_direction = Vector2(0, -player.grav)
+	clock += get_physics_process_delta_time()
+	var under := false
+	for strip in strips:
+		var lit := _lit(strip)
+		# Blink during the last second as a warning.
+		var warning: bool = strip.flicker and lit and fmod(clock, ON_TIME + OFF_TIME) > ON_TIME - 1.0
+		strip.art.color = Color("40d8ff") if lit and not (warning and fmod(clock, 0.2) < 0.1) else Color("23303f")
+		if lit and player.position.x > strip.from and player.position.x < strip.to and player.position.y > 270.0:
+			under = true
+	if player.is_on_floor():
+		flipped_this_air = false
+	if player.grav < 0.0 and not under:
+		_set_polarity(1.0) # left the metal: fall
+	elif under and not flipped_this_air and Input.is_action_just_pressed("use"):
+		_set_polarity(-player.grav)
+		flipped_this_air = true
 	if player.position.y < -100.0:
 		_return_to_checkpoint()
 
@@ -73,6 +110,8 @@ func _update_rush(delta: float) -> void:
 
 func _return_to_checkpoint() -> void:
 	player.respawn(checkpoints[checkpoint])
+	clock = 0.0
+	flipped_this_air = false
 	rushing = false
 	chase.visible = false
 	chase.position.x = CHASE_HOME

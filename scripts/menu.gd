@@ -51,6 +51,7 @@ func _main() -> void:
 		first = _button("Continue", _continue)
 	_button("Load game", _load_page)
 	var new_game := _button("New game", _new_game)
+	_button("2.5D test room", get_tree().change_scene_to_file.bind("res://test3d.tscn"))
 	_button("Controls", _controls)
 	_button("Fullscreen on / off", _toggle_screen)
 	_button("Sound: %d%%" % int(Settings.volume * 100), _cycle_volume)
