@@ -29,8 +29,8 @@ var bolt: Bolt
 var part: Scrap            # null once used
 var crusher: Polygon2D
 var rushing := false
-var ground_color := Color("4a3b32")   # per-chapter art colours
-var edge_color := Color("c07a3e")
+var ground_color := Color("43232c")   # per-chapter art colours
+var edge_color := Color("d9693f")
 
 func _ready() -> void:
 	Settings.apply()
@@ -38,11 +38,11 @@ func _ready() -> void:
 	var pause := Pause.new()
 	pause.room = self
 	add_child(pause)
-	var fx := Fx.new()
-	fx.room = self
-	add_child(fx)
 	_build_level()
 	player.magnet_range = Story.magnet_range
+	var fx := Fx.new() # after the level, so it finds the player and magnets
+	fx.room = self
+	add_child(fx)
 
 func _build_level() -> void:
 	add_child(Backdrop.new())
@@ -99,7 +99,8 @@ func _block(x: float, y: float, w: float, h: float) -> void:
 	shape.position = Vector2(w, h) / 2.0
 	var art := Node2D.new()
 	var col := ground_color
-	art.draw.connect(func() -> void: Art.box(art, Rect2(0, 0, w, h), col, 14.0))
+	var top := edge_color
+	art.draw.connect(func() -> void: Art.box(art, Rect2(0, 0, w, h), col, 14.0, top))
 	body.add_child(shape)
 	body.add_child(art)
 	_add(body, Vector2(x, y))
@@ -146,6 +147,8 @@ func _update_choice() -> void:
 
 func _use_part() -> void:
 	player.target = null # never keep a pointer to a removed object
+	part.remove_from_group("magnetic") # so it cannot be grabbed again this frame
+	part.remove_from_group("scrap")
 	part.queue_free()
 	part = null
 

@@ -38,7 +38,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().change_scene_to_file("res://main.tscn")
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color("120f17"))
+	var sky: Color = [Color("0f3d4a"), Color("6b3f73"), Color("8e2c33"), Color("0f3d4a")][index]
+	draw_rect(Rect2(0, 0, 1280, 720), sky)
+	Art.halo(self, Vector2(995, 200), 70.0, sky, Color("f0a356"))
 	Art.box(self, Rect2(930, 120, 130, 380), Color("2c3446"), 30.0) # the tower
 	Art.ball(self, Vector2(995, 150), 24.0, Color("ff5a6e"))
 	Art.box(self, Rect2(140, 470, 1000, 40), Color("4a3b32"), 30.0)

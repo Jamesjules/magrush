@@ -30,3 +30,11 @@ Files: `scripts/chapter2.gd` (level), `story.gd` (choices), `backdrop.gd` (scene
 F5 opens the title menu (Continue, New game, Controls, Fullscreen, Quit). Remap
 keys and gamepad buttons under Controls. Esc / Start pauses. Checkpoint is R or
 Back / Share. New: menu.gd, intro.gd (story text), pause.gd, settings.gd, art.gd.
+
+## Sound and Chapter 3
+Sounds are generated in `scripts/sfx.gd` (edit the _make table). Volume is in the menu.
+Chapter 3 (`chapter3.tscn`): ride the tram, then outrun the train. Drag the crate to
+the yellow switch before the train passes the carriage to save the units.
+
+## Replacing sounds
+Put .ogg files in `audio/`, named jump, land, launch, fail, chime, hum or rumble.

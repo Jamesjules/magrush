@@ -1,8 +1,9 @@
 extends Node2D
 ## Atmosphere for a chapter: dim ambient, coloured lights, particles, vignette, shake.
 ## MAINTENANCE: brighten or darken with AMBIENT. Set SHAKE to 0.0 to turn shake off.
-const AMBIENT := Color(0.66, 0.64, 0.74)
+const AMBIENT := Color(0.9, 0.87, 0.92)
 const SHAKE := 3.0
+const Sfx := preload("res://scripts/sfx.gd")
 var room: Node2D
 var core: PointLight2D
 var sparks: CPUParticles2D
@@ -30,6 +31,9 @@ func _ready() -> void:
 	embers.preprocess = 5.0
 	embers.emitting = true
 	_vignette()
+	var sfx := Sfx.new()
+	sfx.room = room
+	add_child(sfx)
 
 func _process(_delta: float) -> void:
 	var player: CharacterBody2D = room.player

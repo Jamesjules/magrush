@@ -50,6 +50,7 @@ func _main() -> void:
 	var new_game := _button("New game", _new_game)
 	_button("Controls", _controls)
 	_button("Fullscreen on / off", _toggle_screen)
+	_button("Sound: %d%%" % int(Settings.volume * 100), _cycle_volume)
 	_button("Quit", get_tree().quit)
 	(first if first else new_game).grab_focus()
 
@@ -64,6 +65,13 @@ func _toggle_screen() -> void:
 	Settings.fullscreen = not Settings.fullscreen
 	Settings.set_screen()
 	Settings.save()
+
+## 100% -> 50% -> off.
+func _cycle_volume() -> void:
+	Settings.volume = 1.0 if Settings.volume <= 0.0 else Settings.volume - 0.5
+	Settings.set_volume()
+	Settings.save()
+	_main()
 
 func _controls() -> void:
 	_page("Controls")
@@ -144,12 +152,12 @@ func _style(fill: Color, border: Color, pad: int) -> StyleBoxFlat:
 	s.set_content_margin_all(pad)
 	return s
 
-## Scenery behind the menu: night sky, towers, and magnet rings.
+## Scenery behind the menu: halo moon over a dark skyline.
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("17141c"))
-	for i in int(size.x / 150.0) + 1:
-		var h := 140 + (i * 137) % 240
-		Art.box(self, Rect2(i * 150, size.y - h, 90, h), Color("2e2630"), 22.0)
-	for r in [60.0, 100.0, 150.0]:
-		draw_arc(Vector2(size.x * 0.15, size.y * 0.3), r, 0.0, TAU, 64, Color(0.25, 0.85, 1.0, 0.2), 3.0)
-	Art.ball(self, Vector2(size.x * 0.15, size.y * 0.3), 34.0, Color("40d8ff"))
+	var sky := Color("0f3d4a")
+	draw_rect(Rect2(Vector2.ZERO, size), sky)
+	Art.halo(self, Vector2(size.x * 0.18, size.y * 0.55), 90.0, sky, Color("f0a356"))
+	for i in int(size.x / 120.0) + 1:
+		var h := 110 + (i * 137) % 200
+		draw_rect(Rect2(i * 120, size.y - h, 100, h), Color("17303b"))
+		draw_rect(Rect2(i * 120 + 20 + i % 3 * 20, size.y - h + 30, 10, 14), Color("ffc46b"))

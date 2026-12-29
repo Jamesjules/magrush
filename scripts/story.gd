@@ -3,6 +3,7 @@ extends RefCounted
 static var magnet_range := 340.0
 static var bolt_repaired := false
 static var units_freed := false
+static var units_saved := false
 
 const FILE := "user://save.cfg"
 
@@ -10,6 +11,7 @@ static func reset() -> void:
 	magnet_range = 340.0
 	bolt_repaired = false
 	units_freed = false
+	units_saved = false
 
 static func save(scene: String) -> void:
 	var cfg := ConfigFile.new()

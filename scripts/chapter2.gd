@@ -9,11 +9,10 @@ var entry := Vector2.ZERO # where the climb restarts
 
 func _build_level() -> void:
 	checkpoints = [Vector2(120, 560)]
-	ground_color = Color("33262a")
-	edge_color = Color("ff8a3d")
+	ground_color = Color("2a1420")
+	edge_color = Color("e8813f")
 	var back := Backdrop.new()
-	back.sky = Color("241211")
-	back.far = Color("3b1c17")
+	back.style = 1
 	add_child(back)
 	_block(-60, -500, 60, 1200)
 	_block(0, 600, 3000, 200)       # foundry floor
@@ -78,9 +77,9 @@ func _update_choice() -> void:
 	lift.position.y = move_toward(lift.position.y, goal, 140.0 * get_physics_process_delta_time())
 
 func _update_exit() -> void:
-	if player.position.x > 3480.0 and player.position.y < 0.0: # until Chapter 3
+	if player.position.x > 3480.0 and player.position.y < 0.0: # to Chapter 3
 		set_physics_process(false)
-		get_tree().change_scene_to_file.call_deferred("res://menu.tscn")
+		get_tree().change_scene_to_file.call_deferred("res://chapter3.tscn")
 
 func _update_rush(delta: float) -> void:
 	var p := player.position

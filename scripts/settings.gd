@@ -17,6 +17,7 @@ const PAD_NAMES := {0: "A / Cross", 1: "B / Circle", 2: "X / Square", 3: "Y / Tr
 static var keys := {}
 static var pads := {}
 static var fullscreen := false
+static var volume := 1.0
 static var loaded := false
 
 static func defaults() -> void:
@@ -34,7 +35,9 @@ static func apply() -> void:
 				keys[a[0]] = cfg.get_value("keys", a[0], a[2])
 				pads[a[0]] = cfg.get_value("pads", a[0], a[3])
 			fullscreen = cfg.get_value("video", "fullscreen", false)
+			volume = cfg.get_value("audio", "volume", 1.0)
 		set_screen()
+		set_volume()
 	for a in ACTIONS:
 		var n: String = a[0]
 		_reset(n)
@@ -64,6 +67,7 @@ static func save() -> void:
 		cfg.set_value("keys", n, keys[n])
 		cfg.set_value("pads", n, pads[n])
 	cfg.set_value("video", "fullscreen", fullscreen)
+	cfg.set_value("audio", "volume", volume)
 	cfg.save(FILE)
 
 ## Sets a new binding; an action already using it takes the old one (swap).
@@ -74,6 +78,10 @@ static func rebind(table: Dictionary, action: String, code: int) -> void:
 	table[action] = code
 	apply()
 	save()
+
+static func set_volume() -> void:
+	AudioServer.set_bus_mute(0, volume <= 0.0)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.01)))
 
 static func set_screen() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)

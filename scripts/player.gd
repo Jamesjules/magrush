@@ -99,6 +99,8 @@ func _physics_process(delta: float) -> void:
 func _magnet(delta: float) -> void:
 	var pull := Input.is_action_pressed("pull")
 	var push := Input.is_action_pressed("push")
+	if not is_instance_valid(target):
+		target = null # the object was removed
 	if not pull and not push:
 		target = null
 		return
@@ -162,15 +164,15 @@ func _find_target() -> Node2D:
 
 ## Nine: all art is drawn in code. Squash, scarf, arm and blink sell the movement.
 func _draw() -> void:
-	var metal := Color("d5d9df")
-	var dark := Color("22252e")
+	var metal := Color("2c2f42") # dark silhouette with a warm rim
+	var dark := Color("12111a")
 	var air := not is_on_floor()
 	var stretch := clampf(absf(velocity.y) / 2500.0, 0.0, 0.18) if air else 0.0
 	var breathe := sin(Time.get_ticks_msec() * 0.004) * 0.6 if absf(velocity.x) < 10.0 else 0.0
 	# Scarf trails behind the direction of travel.
 	var tail := Vector2(-velocity.x * 0.07 - facing * 8.0, clampf(-velocity.y * 0.03, -14.0, 14.0) + 3.0)
 	var wave := Vector2(0, sin(Time.get_ticks_msec() * 0.015) * 3.0)
-	draw_polyline(PackedVector2Array([Vector2(0, -7), Vector2(0, -7) + tail * 0.5 + wave, Vector2(0, -7) + tail - wave]), Color("c8433f"), 5.0)
+	draw_polyline(PackedVector2Array([Vector2(0, -7), Vector2(0, -7) + tail * 0.5 + wave, Vector2(0, -7) + tail - wave]), Color("f0241c"), 7.0)
 	draw_set_transform(Vector2(0, breathe), velocity.x * 0.0002, Vector2(1.0 - stretch * 0.6, 1.0 + stretch))
 	var step := sin(stride) * 7.0 if not air else 5.0
 	for leg in [[-5.0, step, dark], [5.0, -step, dark.lightened(0.15)]]:
@@ -180,6 +182,7 @@ func _draw() -> void:
 		draw_rect(Rect2(foot.x - 4, foot.y - 2, 9, 4), leg[2])
 	Art.box(self, Rect2(-10, -6, 20, 16), metal, 5.0)
 	Art.box(self, Rect2(-13, -23, 26, 16), metal, 6.0)
+	draw_polyline(PackedVector2Array([Vector2(-13, -7), Vector2(-13, -23), Vector2(13, -23)]), Color("ffb36b"), 2.0) # rim light
 	draw_rect(Rect2(-9 + facing * 2.0, -20, 18, 9), dark)
 	if fmod(Time.get_ticks_msec() / 1000.0, 3.5) > 0.12: # blink
 		Art.ball(self, Vector2(5.0 * facing, -15.5), 3.5, Color("ffb347"))
