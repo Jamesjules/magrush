@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c2r22odj511nq" path="res://scripts/ending.gd" id="1"]
 
-[node name="Room" type="Control" unique_id=140512388]
+[node name="Room" type="Control" unique_id=502537913]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1")

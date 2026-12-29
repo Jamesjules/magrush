@@ -144,7 +144,7 @@ func _update_exit() -> void:
 	if player.position.x > 5850.0:
 		set_physics_process(false)
 		Story.checkpoint = 0
-		get_tree().change_scene_to_file.call_deferred("res://chapter2.tscn")
+		get_tree().change_scene_to_file.call_deferred("res://chapter1b.tscn")
 
 ## Restart keeps your story choice; it only resets positions.
 func _return_to_checkpoint() -> void:

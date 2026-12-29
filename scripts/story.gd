@@ -37,7 +37,7 @@ static func describe(slot: int) -> String:
 	if cfg.load(path(slot)) != OK:
 		return "empty"
 	var file: String = cfg.get_value("s", "scene", "")
-	var chapter := "1" if file.ends_with("main.tscn") else file.get_basename().right(1)
+	var chapter := "1" if file.ends_with("main.tscn") else file.get_basename().trim_prefix("res://chapter")
 	return "Chapter %s, point %d" % [chapter, int(cfg.get_value("s", "checkpoint", 0)) + 1]
 
 static func load_save(slot := 0) -> String:

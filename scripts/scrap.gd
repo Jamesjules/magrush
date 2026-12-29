@@ -37,6 +37,11 @@ func attract(to: Vector2, carrier_velocity: Vector2, delta: float) -> void:
 	var wanted := carrier_velocity
 	if offset.length() > HOLD_DISTANCE:
 		wanted = offset.normalized() * SPEED
+	# Caught on a corner: go straight up, because pushing sideways adds friction.
+	if offset.y < -10.0 and offset.length() > HOLD_DISTANCE and get_contact_count() > 0 \
+			and linear_velocity.length() < 20.0:
+		linear_velocity = Vector2(0, -SPEED * 0.7)
+		return
 	linear_velocity = linear_velocity.move_toward(wanted, ACCEL * delta)
 
 func repel(direction: Vector2, delta: float) -> void:

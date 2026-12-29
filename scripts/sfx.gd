@@ -85,7 +85,7 @@ func _make(n: String, from: float, to: float, secs: float, noise: float, vol: fl
 
 ## Loops audio/music_<scene>.ogg if present (music_main, music_chapter2, music_chapter3).
 func _start_music() -> void:
-	var file := "res://audio/music_%s.ogg" % room.scene_file_path.get_file().get_basename()
+	var file := "res://audio/music_%s.ogg" % room.scene_file_path.get_file().get_basename().replace("chapter1b", "main")
 	if not ResourceLoader.exists(file):
 		return
 	var stream: AudioStreamOggVorbis = load(file)
