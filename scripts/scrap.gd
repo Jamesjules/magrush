@@ -12,6 +12,8 @@ var home := Vector2.ZERO
 
 func _ready() -> void:
 	home = position
+	contact_monitor = true
+	max_contacts_reported = 4
 	lock_rotation = true # stays a dependable step
 	can_sleep = false
 	add_to_group("magnetic")
@@ -21,6 +23,14 @@ func _ready() -> void:
 	rect.size = Vector2(size, size)
 	shape.shape = rect
 	add_child(shape)
+
+var speed := 0.0 # speed before this frame's collision
+
+func _physics_process(_delta: float) -> void:
+	for body in get_colliding_bodies():
+		if speed > 250.0 and body.is_in_group("breakable"):
+			body.queue_free()
+	speed = linear_velocity.length()
 
 func attract(to: Vector2, carrier_velocity: Vector2, delta: float) -> void:
 	var offset := to - position

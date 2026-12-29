@@ -55,7 +55,7 @@ func respawn(pos: Vector2) -> void:
 	target = null
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouse:
+	if event is InputEventMouse and not DisplayServer.is_touchscreen_available():
 		use_mouse = true
 	elif event is InputEventKey or event is InputEventJoypadButton:
 		use_mouse = false

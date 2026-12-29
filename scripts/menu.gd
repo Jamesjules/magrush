@@ -49,6 +49,7 @@ func _main() -> void:
 	var first: Button
 	if Story.has_save():
 		first = _button("Continue", _continue)
+	_button("Load game", _load_page)
 	var new_game := _button("New game", _new_game)
 	_button("Controls", _controls)
 	_button("Fullscreen on / off", _toggle_screen)
@@ -62,6 +63,16 @@ func _new_game() -> void:
 
 func _continue() -> void:
 	get_tree().change_scene_to_file(Story.load_save())
+
+func _load_page() -> void:
+	_page("Load game")
+	for slot in [1, 2, 3]:
+		var b := _button("Slot %d: %s" % [slot, Story.describe(slot)], _load.bind(slot))
+		b.disabled = not Story.has_save(slot)
+	_button("Back", _main).grab_focus()
+
+func _load(slot: int) -> void:
+	get_tree().change_scene_to_file(Story.load_save(slot))
 
 func _toggle_screen() -> void:
 	Settings.fullscreen = not Settings.fullscreen

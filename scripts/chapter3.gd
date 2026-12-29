@@ -76,6 +76,7 @@ func _update_choice() -> void:
 func _update_exit() -> void:
 	if player.position.x > 5700.0: # until Chapter 4
 		set_physics_process(false)
+		Story.checkpoint = 0
 		get_tree().change_scene_to_file.call_deferred("res://chapter4.tscn")
 
 func _update_rush(delta: float) -> void:

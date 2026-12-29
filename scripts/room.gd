@@ -1,6 +1,8 @@
 extends Node2D
 const Art := preload("res://scripts/art.gd")
 const Settings := preload("res://scripts/settings.gd")
+const Wall := preload("res://scripts/wall.gd")
+const Touch := preload("res://scripts/touch.gd")
 const Fx := preload("res://scripts/fx.gd")
 const Pause := preload("res://scripts/pause.gd")
 ## Grey-box Chapter 1 (Scrapyard): input, level, respawn, Bolt choice, compactor rush.
@@ -40,6 +42,16 @@ func _ready() -> void:
 	add_child(pause)
 	_build_level()
 	player.magnet_range = Story.magnet_range
+	checkpoint = mini(Story.checkpoint, checkpoints.size() - 1)
+	Story.checkpoint = checkpoint
+	player.position = checkpoints[checkpoint]
+	if DisplayServer.is_touchscreen_available():
+		add_child(Touch.new())
+	for point in checkpoints: # visible save points
+		var beacon := Polygon2D.new()
+		beacon.polygon = PackedVector2Array([Vector2(-5, 40), Vector2(-3, -20), Vector2(0, -30), Vector2(3, -20), Vector2(5, 40)])
+		beacon.color = Color("7dffb0")
+		_add(beacon, point)
 	var fx := Fx.new() # after the level, so it finds the player and magnets
 	fx.room = self
 	add_child(fx)
@@ -60,6 +72,13 @@ func _build_level() -> void:
 	_add(Scrap.new(), Vector2(420, 580))
 	_add(Anchor.new(), Vector2(1425, 330)) # 2) swing across the pit
 	_add(Anchor.new(), Vector2(2180, 650)) # launch pad: stand on it and push
+	# Room: break through. A crate waits beside the first cracked wall.
+	_add(Scrap.new(), Vector2(1780, 580))
+	_add(Wall.new(), Vector2(1900, 600))
+	# Twist: the second crate must first be pulled down from a ledge.
+	_block(2950, 440, 100, 20)
+	_add(Scrap.new(), Vector2(3000, 420))
+	_add(Wall.new(), Vector2(3200, 600))
 	_add(Anchor.new(), Vector2(4450, 330)) # rush pit swing
 	part = Scrap.new()
 	part.size = 20.0
@@ -109,6 +128,8 @@ func _physics_process(delta: float) -> void:
 	for i in range(checkpoint + 1, checkpoints.size()):
 		if player.is_on_floor() and player.position.x >= checkpoints[i].x:
 			checkpoint = i
+			Story.checkpoint = i
+			Story.save(scene_file_path) # autosave at save points
 	_update_choice()
 	_update_exit()
 	_update_rush(delta)
@@ -122,6 +143,7 @@ func _physics_process(delta: float) -> void:
 func _update_exit() -> void:
 	if player.position.x > 5850.0:
 		set_physics_process(false)
+		Story.checkpoint = 0
 		get_tree().change_scene_to_file.call_deferred("res://chapter2.tscn")
 
 ## Restart keeps your story choice; it only resets positions.

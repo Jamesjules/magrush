@@ -50,8 +50,9 @@ static func apply() -> void:
 	_add("left", _key(KEY_LEFT))
 	_add("right", _key(KEY_RIGHT))
 	_add("jump", _key(KEY_W))
-	_add("pull", _mouse(MOUSE_BUTTON_LEFT))
-	_add("push", _mouse(MOUSE_BUTTON_RIGHT))
+	if not DisplayServer.is_touchscreen_available():
+		_add("pull", _mouse(MOUSE_BUTTON_LEFT))
+		_add("push", _mouse(MOUSE_BUTTON_RIGHT))
 	for aim in [["aim_left", 2, -1.0], ["aim_right", 2, 1.0], ["aim_up", 3, -1.0], ["aim_down", 3, 1.0]]:
 		_reset(aim[0])
 		_add(aim[0], _axis(aim[1], aim[2]))

@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Pause menu (Esc / Start).
 var box: VBoxContainer
+const Story := preload("res://scripts/story.gd")
 var room: Node
 
 func _ready() -> void:
@@ -17,6 +18,13 @@ func _ready() -> void:
 		b.custom_minimum_size = Vector2(220, 44)
 		b.pressed.connect(item[1])
 		box.add_child(b)
+	for slot in [1, 2, 3]:
+		var s := Button.new()
+		s.text = "Save to slot %d" % slot
+		s.pressed.connect(func() -> void:
+			Story.save(room.scene_file_path, slot)
+			s.text = "Saved to slot %d" % slot)
+		box.add_child(s)
 	visible = false
 
 func _unhandled_input(event: InputEvent) -> void:
