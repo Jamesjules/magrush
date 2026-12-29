@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ddx25qo4o7fon" path="res://scripts/menu.gd" id="1"]
 
-[node name="Menu" type="Control" unique_id=1691234970]
+[node name="Menu" type="Control" unique_id=757152712]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1")

@@ -30,7 +30,7 @@ func _ready() -> void:
 	rod.top_radius = 0.012
 	rod.bottom_radius = 0.012
 	rod.height = 1.0
-	rod.material = Look.material(Color("9fefff"), 3.0)
+	rod.material = Look.flat(Color("9fefff"))
 	beam = MeshInstance3D.new()
 	beam.mesh = rod
 	add_child(beam)
@@ -117,9 +117,9 @@ func _mirror(node: Node2D) -> void:
 		for p in node.polygon:
 			points.append(Vector2(p.x, -p.y) * S)
 		shape.polygon = points
-		shape.depth = 1.2
-		shape.position.z = 0.6
-		shape.material = Look.material(node.color, 0.6)
+		shape.depth = 0.05 # signals and hazards are flat shapes
+		shape.position.z = 0.72
+		shape.material = Look.flat(node.color)
 		view.add_child(shape)
 	else:
 		view.free()
@@ -138,12 +138,9 @@ func _solid(view: Node3D, body: Node2D, shape: CollisionShape2D) -> void:
 		colour = Color("9a6450")
 	elif size.x <= 40.0:
 		colour = Color("6b7280") # gates
-	Look.box(view, offset, size3, colour)
-	var tiles := maxi(int(size.x / 90.0), 1) # lit paving on top, uneven like real stone
-	for i in tiles:
-		var width := size3.x / tiles
-		var top := offset + Vector3(-size3.x / 2.0 + width * (i + 0.5), size3.y / 2.0 - 0.03 + (i % 3) * 0.004, 0)
-		Look.box(view, top, Vector3(width - 0.03, 0.07, 1.4), room.edge_color)
+	Look.box(view, offset, size3, colour.darkened(0.35), false)
+	var lip := offset + Vector3(0, size3.y / 2.0 - 0.015, 0.02)
+	Look.box(view, lip, Vector3(size3.x, 0.035, 1.32), room.edge_color, false)
 
 func _sync(node: Node2D, view: Node3D) -> void:
 	view.position = to3(node.global_position)
@@ -159,7 +156,6 @@ func _sync(node: Node2D, view: Node3D) -> void:
 	elif node is Polygon2D:
 		var material: StandardMaterial3D = view.get_child(0).material
 		material.albedo_color = node.color
-		material.emission = node.color
 	elif node == room.get("cage"):
 		for part in view.get_children():
 			if part.is_in_group("bars"):
@@ -188,6 +184,7 @@ void sky() {
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = theme[0].lightened(0.45)
 	env.glow_enabled = true
+	env.glow_intensity = 0.4
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
@@ -200,24 +197,21 @@ void sky() {
 
 ## Living background: towers with flickering windows, turning gears and drifting motes.
 func _scenery() -> void:
-	for i in 70:
-		var h := 2.0 + float((i * 37) % 45) / 10.0
-		var pos := Vector3(i * 1.3 - 6.0, -8.0 + h / 2.0, -5.0 - (i % 2) * 4.0)
-		Look.box(self, pos, Vector3(0.9, h, 0.8), theme[2], false)
-		if i % 2 == 0:
-			lamps.append(Look.box(self, pos + Vector3(0, h / 2.0 - 0.3, 0.42), Vector3(0.14, 0.2, 0.02), theme[1], false))
-		if i % 6 == 0:
-			var gear := Node3D.new()
-			gear.position = pos + Vector3(0, h / 2.0 + 0.3, -0.5)
-			add_child(gear)
-			for k in 6:
-				Look.box(gear, Vector3.ZERO, Vector3(1.4, 0.16, 0.1), theme[2].lightened(0.1), false).rotation.z = k * PI / 6.0
-			spinners.append(gear)
+	for layer in 2: # 0 = far and pale, 1 = near and dark
+		var colour: Color = theme[0].lerp(theme[2], 0.45 + layer * 0.45)
+		var z := -9.0 + layer * 4.0
+		for i in 45:
+			var h := 1.5 + float((i * 37 + layer * 19) % 30) / 10.0
+			var x := i * (2.1 - layer * 0.3) - 8.0
+			var y := -8.6 + h / 2.0 - layer * 0.4
+			Look.card(self, Vector3(x, y, z), Vector2(1.1, h), colour)
+			if (i + layer) % 3 == 0:
+				lamps.append(Look.card(self, Vector3(x, y + h / 2.0 - 0.35, z + 0.01), Vector2(0.1, 0.15), theme[1]))
 	var motes := CPUParticles3D.new()
 	var dot := SphereMesh.new()
 	dot.radius = 0.012
 	dot.height = 0.024
-	dot.material = Look.material(theme[1], 2.0)
+	dot.material = Look.flat(theme[1])
 	motes.mesh = dot
 	motes.amount = 90
 	motes.lifetime = 6.0

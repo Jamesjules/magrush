@@ -46,3 +46,22 @@ static func box(parent: Node, pos: Vector3, size: Vector3, color: Color, outline
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	return add(parent, mesh, pos, color, 0.0, outline)
+
+## ART RULE: only characters and movable objects get shading and outlines.
+## Sky, scenery, signals, hazards and effects are FLAT (this material).
+static func flat(color: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = color
+	return m
+
+static func card(parent: Node, pos: Vector3, size: Vector2, color: Color) -> MeshInstance3D:
+	var mesh := QuadMesh.new()
+	mesh.size = size
+	mesh.material = flat(color)
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.position = pos
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(node)
+	return node
